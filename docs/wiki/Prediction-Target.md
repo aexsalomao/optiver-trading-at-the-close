@@ -8,7 +8,8 @@ These plots describe **observed training labels**. A label, written `y`, is what
 subsequently happened. A prediction, written `y_hat`, is a model's guess.
 
 Read in order: [dataset rows](#what-a-row-represents) · [glossary](#glossary) ·
-[plots and pseudocode](#target-eda).
+[plots and pseudocode](#target-eda) ·
+[22 research questions](#22-quantitative-questions-about-the-target).
 
 ## What a row represents
 
@@ -363,10 +364,312 @@ validation scores. For an observed target of 7 and a prediction of 4, the error 
 - A lagged target can still depend on future prices. Match the API's actual label availability.
 - Preserve row order and the bps scale during inference.
 
+<!-- TARGET_QUESTIONS_START -->
+
+## 22 quantitative questions about the target
+
+The descriptive questions use the official training file. We exclude invalid values
+only from calculations that need those fields. The prediction questions hold out days
+300-359, 360-419, and 420-480 in order. Each model learns from earlier days.
+The fixed LightGBM experiments use 90 trees and a seeded 20% sample of earlier rows.
+The median baselines use all earlier rows, and every experiment scores all eligible
+later rows. These are exploratory validation periods within the competition training file.
+
+A **markout** is the change from a quote to a later reference price. A **Brier score**
+is the average squared error of a predicted event probability. A **bootstrap** repeats
+an estimate on resampled observations to show how much it varies.
+
+[Interactive figures (download and open in a browser)](assets/target/questions/index.html) ·
+[Analysis entry point](../../analysis/target_questions.py)
+
+### 1. Are labels aligned to 60 seconds?
+
+**Yes, where the later WAP is visible.** Across 4,571,136 common rows, the implied index return differs from its timestamp median by **0.0040 bps** on average at 60 seconds, versus 2.71 at 50 and 2.70 at 70. The 60-second 99th percentile error is 0.0119 bps. The CSV ends at second 540, so later endpoints fall outside this check.
+
+![Are labels aligned to 60 seconds?](assets/target/questions/q01.png)
+
+```text
+Join the same stock and day at t+50, t+60 and t+70; keep only common valid starts.
+For each horizon, implied index return = 10,000 * (later WAP / WAP - 1) - target.
+Within each day and second, subtract the cross-stock median.
+Plot mean absolute disagreement across rows.
+```
+
+### 2. Where are targets missing?
+
+**88 labels (0.0017%)** are missing across 4 stocks and 4 days. The largest stock count is 55 (ID 158). The largest day count is 55 (day 388). The busiest missing-label time is second 0 with 4 missing.
+
+![Where are targets missing?](assets/target/questions/q02.png)
+
+```text
+Flag blank, NaN or infinite targets before filtering.
+Count flagged rows by stock ID, trading day and auction second.
+Plot flagged counts per second; divide the overall count by all rows for the rate.
+```
+
+### 3. How much movement comes from rare extremes?
+
+The largest **1% contribute 7.0%** of total absolute target. The largest **5% contribute 21.6%**. These shares also describe where the error of a constant zero prediction comes from.
+
+![How much movement comes from rare extremes?](assets/target/questions/q03.png)
+
+```text
+Sort absolute targets from largest to smallest.
+For each p, sum the largest ceil(p * N) magnitudes.
+Divide by the sum over all rows and plot the cumulative share.
+```
+
+### 4. Is directional bias persistent?
+
+Typical-day medians by second range from **-0.37 to +0.18 bps**. Across stocks, early versus late typical-day medians have correlation **-0.06** for 199 IDs present in both halves. Day-bootstrap intervals exclude zero for 39/200 stocks before adjustment for testing many stocks. The right panel shows how well stock bias repeats.
+
+![Is directional bias persistent?](assets/target/questions/q04.png)
+
+```text
+Take the median signed target within each day and stock, or day and second.
+Use the median of those daily medians to give days equal weight.
+Resample whole days 400 times for pointwise 95% intervals.
+Compare stock medians in the earlier and later halves of the calendar.
+```
+
+### 5. Is the 250-270 second bump widespread?
+
+Mean absolute target rises on **478/481 days** and for **200/200 stocks** when comparing seconds 240-270 with 180-210. Median increases are +3.13 bps per day and +3.24 bps per stock. Each histogram is normalized separately.
+
+![Is the 250-270 second bump widespread?](assets/target/questions/q05.png)
+
+```text
+Within each day and, separately, each stock, average |target| in both windows.
+Subtract the earlier average from the bump average.
+Count positive differences and plot each distribution as percentages.
+```
+
+### 6. Does the bump align with auction repricing?
+
+**The timing is consistent with repricing around 3:55 p.m.** Trailing 10-second stock WAP moves rise from 3.00 bps at second 270 to 5.32 at 310. The mean 10-second change in signed unmatched share is 2.7 percentage points at 270 and 13.2 at 300. The near indicative price appears at 300. Targets stamped 250-270 already span that transition because they look 60 seconds ahead. The two lines use different horizons and only the target subtracts the index. This event study establishes timing and cannot isolate the effect of the release from simultaneous order flow. [Nasdaq auction timeline](https://www.nasdaqtrader.com/content/productsservices/Trading/ClosingCrossfaq.pdf)
+
+![Does the bump align with auction repricing?](assets/target/questions/q06.png)
+
+```text
+For each second, compute mean |forward 60-second target|.
+Join the same stock and day at t-10 and compute mean |10,000 * (WAP_t / WAP_t-10 - 1)|.
+At 270 and 300, also average absolute 10-second changes in signed unmatched share.
+On the right axis plot the percentage of rows with a finite near price.
+Mark second 300, the transition to full imbalance information.
+```
+
+### 7. Which stocks have larger or heavier tails?
+
+Median absolute target ranges from **2.60 to 9.89 bps** across stocks. Their 99th percentiles range from 14.94 to 87.87 bps. The largest 99th percentile belongs to stock ID 82. Color measures the frequency of moves over 20 bps. Tail-size rankings before and after day 240 have Spearman rank correlation **0.90** over 199 shared stocks. This measures whether large tails tend to recur in the same names.
+
+![Which stocks have larger or heavier tails?](assets/target/questions/q07.png)
+
+```text
+Group finite targets by stock and take their absolute values.
+For each stock compute the median, 99th percentile, and share greater than 20 bps.
+Repeat the tail percentile before and after day 240 and correlate the stock rankings.
+Plot one point per stock and color it by that tail share.
+```
+
+### 8. Does auction imbalance predict direction?
+
+In the largest imbalance group, median target is **-0.16 bps for sells** and **+0.09 bps for buys**. The positive-target rates are 49.1% and 50.4%, respectively. These pooled associations motivate a later-day test of predictive value.
+
+![Does auction imbalance predict direction?](assets/target/questions/q08.png)
+
+```text
+imbalance share = unmatched dollars / (unmatched + matched dollars).
+Bin shares at 10%, 30%, and 60%; split by buy or sell flag and keep a neutral group.
+Plot median signed target and percentage of targets above zero in each group.
+```
+
+### 9. Does unmatched interest matter more in a thin book?
+
+At 60-100% unmatched share, the target aligned to the auction side averages **+0.30 bps in thinner books** and **+0.52 bps in deeper books**. Positive values point in the direction of the imbalance. The comparison pairs the same stock, second, and imbalance-size bucket.
+
+![Does unmatched interest matter more in a thin book?](assets/target/questions/q09.png)
+
+```text
+Within stock and second, split bid_size + ask_size at its median.
+Compute mean(target * auction side) per stock, second, size bucket and depth group.
+Keep strata with both depth groups. Weight each stratum by its smaller group count.
+Plot the weighted thinner and deeper means for each imbalance-size bucket.
+```
+
+### 10. Are buying and selling imbalances symmetric?
+
+For the largest size bucket, matched-stratum medians average **+0.09 bps for buys** and **+0.18 bps for sign-reversed sells**, a buy-minus-sell difference of -0.09 bps. The chart compares sides at the same stock, second, and normalized size bucket.
+
+![Are buying and selling imbalances symmetric?](assets/target/questions/q10.png)
+
+```text
+Within each stock, second and size bucket, calculate median(y) for buys
+and median(-y) for sells. Keep strata with at least 10 rows on each side.
+Average the paired medians with weights equal to the smaller side's count.
+```
+
+### 11. What if auction and regular-book pressure disagree?
+
+When both sides point the same way, the median side-aligned target is **-0.53 bps**, versus **+0.89 bps** when they oppose. The target follows the auction side in 46.6% versus 55.6% of cases. These are pooled comparisons.
+
+![What if auction and regular-book pressure disagree?](assets/target/questions/q11.png)
+
+```text
+Book pressure = (bid size - ask size) / (bid size + ask size).
+Keep rows with nonzero auction side and book pressure.
+Split on whether their signs match; summarize target * auction side.
+```
+
+### 12. Do indicative prices add information beyond WAP?
+
+On the same 891,923 rows with all three price gaps visible, adding reference, near and far gaps changes MAE from **5.3701 to 5.3539 bps**. Both models already use WAP, book pressure, spread, depth, and matched and unmatched auction information. This measures the three gaps' joint contribution.
+
+![Do indicative prices add information beyond WAP?](assets/target/questions/q12.png)
+
+```text
+Keep rows with valid reference, near and far gap values for both fits.
+For each fold, train the same LightGBM model with and without the three WAP gaps.
+For each gap use 10,000 * (indicative or reference price / current WAP - 1).
+Score both models on the identical later rows.
+Plot the MAE reduction relative to the model without the three gaps.
+```
+
+### 13. Do wide spreads or shallow books precede larger moves?
+
+From narrowest to widest spread quartile, the tail rate changes from **3.1% to 6.1%** and mean absolute target from 5.81 to 7.38 bps. From shallowest to deepest, the tail rate changes from **4.3% to 4.4%** and mean absolute target from 6.51 to 6.44 bps. Rank each measure separately. Tied values share a rank.
+
+![Do wide spreads or shallow books precede larger moves?](assets/target/questions/q13.png)
+
+```text
+Compute spread in bps of the midpoint and depth as bid plus ask dollars.
+Within each stock and second, rank each measure across days and assign quartiles.
+Pool rows by quartile and compute mean |y| and the share with |y| > 20 bps.
+```
+
+### 14. Do recent changes add value beyond current levels?
+
+Adding exact 30-second changes moves pooled MAE from **6.1594 to 6.1521 bps**. The comparison includes every later row. Values unavailable at the first snapshots or after gaps are marked missing.
+
+![Do recent changes add value beyond current levels?](assets/target/questions/q14.png)
+
+```text
+Join the same stock and day at t-30.
+Compute WAP return and changes in matched amount and signed unmatched share.
+Train and score two otherwise identical models with and without those changes.
+Plot the MAE reduction relative to the current-level model.
+```
+
+### 15. What dependence survives non-overlapping windows?
+
+Within a stock and day, pooled correlation is **+0.776 at 10 s**, **-0.063 at 60 s**, and +0.003 at 120 s. Windows at 60 seconds share an endpoint and their return intervals do not overlap. The slight reversal at 60 seconds is descriptive. These target lags are diagnostics and actual label availability is governed by the competition API.
+
+![What dependence survives non-overlapping windows?](assets/target/questions/q15.png)
+
+```text
+For each lag, join the same stock and day at t and t-lag.
+Keep pairs with two finite targets. Compute Pearson correlation across all pairs.
+Compare overlapping lags (10-30 s) with lags of 60 s or longer.
+```
+
+### 16. How much common movement remains after index subtraction?
+
+Across 19,900 stock pairs, the median same-timestamp correlation is **+0.006**. Both stocks exceed 20 bps in magnitude on **0.32%** of paired snapshots on average, versus 0.18% using the product of each pair's marginal rates. Near-zero signed correlation can coexist with simultaneous large moves.
+
+![How much common movement remains after index subtraction?](assets/target/questions/q16.png)
+
+```text
+For each stock pair, match finite targets at the same day and second.
+Compute Pearson correlation; plot the distribution across stock pairs.
+Compare the observed joint tail rate with the product of the two marginal tail rates.
+Average those rates equally across pairs.
+```
+
+### 17. Can we predict direction, magnitude, or tails?
+
+On nonzero targets, direction accuracy is **55.37%** versus 50.46% for the training majority sign. Magnitude MAE is **3.993** versus 4.210 bps. For `|y| > 20` bps, Brier score is **0.03419** versus 0.03725. These three scores use different units and baselines.
+
+![Can we predict direction, magnitude, or tails?](assets/target/questions/q17.png)
+
+```text
+Use the sign of the median model for direction; compare with the majority sign.
+Fit an absolute-error model to |y|; compare with the training median of |y|.
+Fit a probability model for |y| > 20; compare with the training event rate.
+Score direction accuracy on nonzero y, magnitude MAE, and tail Brier score.
+```
+
+### 18. Can simple baselines beat predicting zero?
+
+**Global has the lowest pooled MAE among these baselines.** Pooled scores in bps are Zero 6.2568, Global 6.2565, Stock 6.2589, Second 6.2567, Stock by second 6.2747. Fold results show whether the margin repeats.
+
+![Can simple baselines beat predicting zero?](assets/target/questions/q18.png)
+
+```text
+On earlier days calculate medians globally, by stock, by second, and by both.
+Predict those medians on later rows; use the global median for unseen groups.
+Plot zero-prediction MAE minus each median baseline's MAE. Positive means better than zero.
+```
+
+### 19. Do predictive relationships hold over time?
+
+The full model's MAE improvement over zero is **+0.108, +0.110, +0.097 bps** in chronological order. For the single imbalance signal, the large-buy minus large-sell median target difference is +0.62, +0.67, +0.30 bps. The panels compare the strength of the combined forecast and one directly observable association across periods.
+
+![Do predictive relationships hold over time?](assets/target/questions/q19.png)
+
+```text
+Refit the same fixed model on a seeded sample of earlier days' rows for each fold.
+For each held-out period, subtract model MAE from zero-prediction MAE.
+Separately subtract the sell median from the buy median for unmatched shares of 60% or more.
+Positive model bars mean lower error than zero for that period.
+```
+
+### 20. Do 80% prediction intervals cover 80% of outcomes?
+
+Pooled coverage is **79.60%**, with median width **17.40 bps**. Stock-level coverage ranges from 69.0% to 88.6%. Quantile curves cross on 0.00% of rows and are ordered before scoring. The horizontal line marks 80%.
+
+![Do 80% prediction intervals cover 80% of outcomes?](assets/target/questions/q20.png)
+
+```text
+Train separate 10th- and 90th-percentile LightGBM models on earlier days.
+Sort their endpoints, then count whether each later target falls inside.
+Compare observed coverage with 80% by fold and auction phase.
+```
+
+### 21. How uncertain are results when rows are dependent?
+
+The pooled MAE improvement is **0.1047 bps**. A five-day block bootstrap gives a **95% interval of 0.1007 to 0.1102 bps**, versus 0.1027 to 0.1066 under an independent-row approximation. Horizontal bars are intervals and the dotted line is the observed estimate. The bootstrap captures evaluation-period variation with fitted predictions held fixed.
+
+![How uncertain are results when rows are dependent?](assets/target/questions/q21.png)
+
+```text
+Compute each later row's absolute-error difference (zero minus model).
+Sum differences and row counts within day.
+Resample contiguous 1-, 5-, or 10-day blocks 2,000 times and preserve each day's rows.
+Divide total summed gain by summed row count per draw and take its 2.5-97.5 percentiles.
+Compare with a normal interval based on the independent-row standard error.
+```
+
+### 22. Which quote conditions show the most adverse movement?
+
+Across 4,666,368 observable quote-to-WAP comparisons, the deepest buy-side 5th percentile is **-21.00 bps** (240-290 s, spread > median). On the sell side it is **-21.67 bps** (240-290 s, spread > median). Bars show how often markouts are negative. These absolute stock-price moves assume a hypothetical execution at the quote. Estimating realized P&L requires actual fills, queue position, and costs.
+
+![Which quote conditions show the most adverse movement?](assets/target/questions/q22.png)
+
+```text
+Join each quote to the same day and stock's WAP exactly 60 seconds later.
+Buy markout = 10,000 * (later WAP / current bid - 1).
+Sell markout = 10,000 * (1 - later WAP / current ask).
+Group by auction stage and spread above or below the stock/second median.
+Plot the share of negative markouts. Compute the fifth percentile for tail severity.
+The final eligible start is second 480 because later WAP must be visible.
+```
+
+<!-- TARGET_QUESTIONS_END -->
+
 ## Reproduce
 
 ```powershell
 uv run --group eda python analysis/target_eda.py --data data/raw/train.csv
+uv run --locked --group eda python -m analysis.target_questions --data data/raw/train.csv
 ```
 
 Polars for analysis; Plotly `graph_objects` for figures. Only aggregate plots and
