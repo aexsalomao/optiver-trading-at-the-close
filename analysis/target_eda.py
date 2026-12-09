@@ -250,63 +250,49 @@ def export_plots(figures: dict[str, go.Figure], output: Path) -> None:
 
 
 def update_wiki(
-    wiki: Path, summary: dict[str, float], by_time: pl.DataFrame, by_day: pl.DataFrame
+    wiki: Path,
+    summary: dict[str, float],
+    by_time: pl.DataFrame,
+    by_day: pl.DataFrame,
+    correlations: pl.DataFrame,
 ) -> None:
     peak_time = by_time.sort("mean_abs", descending=True).row(0, named=True)
-    day_min, day_max = by_day["mean_abs"].min(), by_day["mean_abs"].max()
-    section = f"""Data: **{summary["rows"]:,.0f} rows** · **{summary["stocks"]:.0f} stocks**
-· **{summary["days"]:.0f} days**.
-Finite labels: **{summary["finite_rows"]:,.0f}**.
-Missing/non-finite: **{summary["excluded_rows"]:,.0f}**.
-
-| Target statistic | bps |
-| --- | ---: |
-| Mean | {summary["mean"]:.3f} |
-| Median | {summary["median"]:.3f} |
-| Standard deviation | {summary["std"]:.3f} |
-| 1st / 99th percentile | {summary["p01"]:.2f} / {summary["p99"]:.2f} |
-| Minimum / maximum | {summary["min"]:.2f} / {summary["max"]:.2f} |
-| Zero-prediction MAE, full training data | {summary["mean_abs"]:.3f} |
-
-### Distribution and tails
-
-![Target distribution and tail probabilities](assets/target/distribution.png)
-
-Central histogram shows 99% of finite labels; tail plot uses all finite labels.
-**{100 * summary["over_20_bps"]:.2f}%** have `|y| > 20 bps`.
-
-### Auction time
-
-![Target quantiles and magnitude by auction time](assets/target/by-time.png)
-
-Band: 10th-90th percentiles. Largest mean `|y|`: **{peak_time["mean_abs"]:.2f} bps**
-at **{peak_time["seconds_in_bucket"]} seconds**.
-
-### Trading day
-
-![Target quantiles and magnitude by trading day](assets/target/by-day.png)
-
-Daily zero-prediction MAE ranges from **{day_min:.2f} to {day_max:.2f} bps**.
-`date_id` preserves trading order; it is not a calendar date.
-
-### Stock and auction time
-
-![Mean absolute target by stock and auction time](assets/target/stock-time.png)
-
-Each cell averages `|y|` over trading days. IDs are anonymous stocks.
-
-### Serial dependence
-
-![Target correlation at exact time lags](assets/target/lag-correlation.png)
-
-Matched by stock, day, and exact elapsed seconds. Overlapping 60-second labels
-can be correlated; these historical labels are not necessarily available as features.
-
-[Interactive report — download HTML and open](assets/target/target-eda.html) ·
-[Counts, quantiles, and data fingerprint](assets/target/summary.json)
-
-PNG previews render on GitHub. The HTML report provides Plotly hover and zoom.
-"""
+    example_rows = by_time.filter(pl.col("seconds_in_bucket") == 270)
+    example = peak_time if example_rows.is_empty() else example_rows.row(0, named=True)
+    values = {
+        name: f"{summary[name]:,.0f}"
+        for name in ["rows", "stocks", "days", "finite_rows", "excluded_rows"]
+    }
+    values.update({name: f"{summary[name]:.3f}" for name in ["mean", "median", "std", "mean_abs"]})
+    values.update({name: f"{summary[name]:.2f}" for name in ["p01", "p99", "min", "max"]})
+    values.update(
+        over_20_pct=f"{100 * summary['over_20_bps']:.2f}",
+        time_min_count=f"{by_time['count'].min():,}",
+        time_max_count=f"{by_time['count'].max():,}",
+        day_min_count=f"{by_day['count'].min():,}",
+        day_max_count=f"{by_day['count'].max():,}",
+        day_min_abs=f"{by_day['mean_abs'].min():.2f}",
+        day_max_abs=f"{by_day['mean_abs'].max():.2f}",
+        peak_second=str(peak_time["seconds_in_bucket"]),
+        peak_mean_abs=f"{peak_time['mean_abs']:.2f}",
+        example_second=str(example["seconds_in_bucket"]),
+        example_end=str(example["seconds_in_bucket"] + 60),
+        example_count=f"{example['count']:,}",
+        example_median=f"{example['median']:.2f}",
+        example_p10=f"{example['p10']:.2f}",
+        example_p90=f"{example['p90']:.2f}",
+        example_mean_abs=f"{example['mean_abs']:.2f}",
+    )
+    for row in correlations.iter_rows(named=True):
+        value = row["correlation"]
+        values[f"correlation_{row['lag_seconds']}"] = (
+            "undefined" if value is None else f"{value:.3f}"
+        )
+    section = Path(__file__).with_name("target_eda_template.md").read_text(encoding="utf-8")
+    for name, value in values.items():
+        section = section.replace("{{" + name + "}}", value)
+    if "{{" in section or "}}" in section:
+        raise ValueError("Unresolved value in the target EDA Markdown template")
     text = wiki.read_text(encoding="utf-8")
     start, end = "<!-- TARGET_EDA_START -->", "<!-- TARGET_EDA_END -->"
     before, rest = text.split(start, 1)
@@ -379,7 +365,7 @@ def run(data_path: Path, output: Path, wiki: Path) -> dict[str, object]:
     (output / "summary.json").write_text(
         json.dumps(report, indent=2, allow_nan=False) + "\n", encoding="utf-8"
     )
-    update_wiki(wiki, summary, by_time, by_day)
+    update_wiki(wiki, summary, by_time, by_day, correlations)
     return report
 
 

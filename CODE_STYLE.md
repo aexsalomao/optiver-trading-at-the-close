@@ -86,6 +86,7 @@ where they express the input more clearly.
 - Use Polars for plot preparation. Export PNG previews for GitHub and HTML for interactivity.
 - Publish aggregate statistics rather than raw competition rows.
 - Prefer plots, tables, and short captions. Keep prose brief.
+- Explain each EDA plot's terms, axes, row grouping, computation pseudocode, and interpretation limits.
 
 ## Existing tooling
 
