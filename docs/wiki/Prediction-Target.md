@@ -15,20 +15,20 @@ Let $P_{i,t}$ be stock $i$'s weighted average price (WAP) at time $t$, and let $
 be the synthetic index level. Both future values refer to $t+60$ seconds within the
 same trading session. Then:
 
-$$
+```math
 y_{i,t} = 10{,}000\left(
 \frac{P_{i,t+60}}{P_{i,t}}
 - \frac{I_{t+60}}{I_t}
 \right).
-$$
+```
 
 Equivalently, define the two simple returns:
 
-$$
+```math
 r^{stock}_{i,t} = \frac{P_{i,t+60}}{P_{i,t}} - 1,
 \qquad
 r^{index}_{t} = \frac{I_{t+60}}{I_t} - 1.
-$$
+```
 
 Their difference gives $y_{i,t} = 10{,}000(r^{stock}_{i,t} - r^{index}_t)$ because
 the two subtracted ones cancel. The formula uses ratios and simple returns.
@@ -53,9 +53,9 @@ from second 120 to second 180. Each observation starts its own forecast interval
 Kaggle's `wap` describes the best quotes in the non-auction order book. With best
 bid and ask prices $p_b,p_a$ and their associated sizes $s_b,s_a$, it is:
 
-$$
+```math
 WAP = \frac{p_b s_a + p_a s_b}{s_b+s_a}.
-$$
+```
 
 The weights use the size on the opposite side of the book. For equal sizes, WAP
 is the bid/ask midpoint; a larger bid size moves WAP toward the ask. This quote-based
@@ -123,9 +123,9 @@ and a stock can have missing observations.
 
 Kaggle evaluates mean absolute error over the evaluated predictions:
 
-$$
+```math
 MAE = \frac{1}{N}\sum_{j=1}^{N}|y_j - \hat y_j|.
-$$
+```
 
 Lower is better. Since both label and prediction use bps, MAE also uses bps.
 For an actual target of `7` and a prediction of `4`, the absolute error is `3` bps.
