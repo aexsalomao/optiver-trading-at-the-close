@@ -5,6 +5,8 @@ predict stock price movements relative to a synthetic index using closing-auctio
 The evaluation metric is mean absolute error (MAE).
 
 [Project wiki](docs/wiki/Home.md) ·
+[Prediction target](docs/wiki/Prediction-Target.md) ·
+[Code style](CODE_STYLE.md) ·
 [GitHub Project](https://github.com/users/aexsalomao/projects/3) ·
 [Roadmap issues](https://github.com/aexsalomao/optiver-trading-at-the-close/issues) ·
 [Competition rules](https://www.kaggle.com/competitions/optiver-trading-at-the-close/rules)
@@ -70,6 +72,10 @@ The local prediction CSV is for inspection and does not replace the competition 
 | `artifacts/` | Local models, metrics, predictions, excluded from Git |
 
 ## Development
+
+Follow [CODE_STYLE.md](CODE_STYLE.md): prefer Polars for internal dataframe work,
+simple Python, and native typing syntax. The initial pandas baseline will be migrated
+in focused implementation changes.
 
 ```powershell
 uv run ruff check .

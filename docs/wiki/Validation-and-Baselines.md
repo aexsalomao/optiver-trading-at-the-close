@@ -2,6 +2,9 @@
 
 [← Project overview](Home.md)
 
+The [target definition](Prediction-Target.md) explains the 60-second forecast horizon,
+its units, and why label availability matters for validation.
+
 ## Initial protocol
 
 Hold out the last 30 labeled `date_id` values and train on all earlier days. Never

@@ -6,6 +6,9 @@ The task is to predict closing-auction stock movements using auction and order-b
 information. The target is the stock's forward 60-second WAP movement relative to the
 synthetic index, expressed in basis points. Lower MAE is better.
 
+Read [Prediction Target: y](Prediction-Target.md) for the exact formula, worked
+examples, interpretation, label availability, and modeling implications.
+
 ## Input groups
 
 | Fields | Meaning |
