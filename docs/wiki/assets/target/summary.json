@@ -1,0 +1,61 @@
+{
+  "mean": -0.04756124560789283,
+  "median": -0.06020069,
+  "std": 9.452859686758663,
+  "min": -385.2898,
+  "max": 446.07043,
+  "mean_abs": 6.407770748115233,
+  "over_20_bps": 0.04190979882746723,
+  "p01": -25.650263,
+  "p05": -14.050007,
+  "p95": 13.959408,
+  "p99": 25.99001,
+  "rows": 5237980,
+  "finite_rows": 5237892,
+  "excluded_rows": 88,
+  "null_targets": 0,
+  "nan_targets": 88,
+  "infinite_targets": 0,
+  "stocks": 200,
+  "days": 481,
+  "date_min": 0,
+  "date_max": 480,
+  "source_file": "train.csv",
+  "source_bytes": 640897043,
+  "source_sha256": "d7ca1efc81ed3b16764cd235486a3bcff3c0330c7e22b04325843f7356028f14",
+  "generated_at": "2026-12-09T19:44:43.937491+00:00",
+  "quantile_interpolation": "linear",
+  "polars_version": "2.2.0",
+  "lag_correlations": [
+    {
+      "lag_seconds": 10,
+      "pairs": 5142657,
+      "correlation": 0.7761936053159676
+    },
+    {
+      "lag_seconds": 20,
+      "pairs": 5047422,
+      "correlation": 0.6006325228602506
+    },
+    {
+      "lag_seconds": 30,
+      "pairs": 4952187,
+      "correlation": 0.4363069989611014
+    },
+    {
+      "lag_seconds": 60,
+      "pairs": 4666482,
+      "correlation": -0.06259324161192778
+    },
+    {
+      "lag_seconds": 120,
+      "pairs": 4095072,
+      "correlation": 0.0027437868235150333
+    },
+    {
+      "lag_seconds": 300,
+      "pairs": 2380848,
+      "correlation": -0.0018473320821988269
+    }
+  ]
+}

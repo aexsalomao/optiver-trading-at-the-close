@@ -17,7 +17,7 @@ GitHub Projects for the roadmap.
 
 The repository includes a LightGBM baseline with current-row features, chronological
 holdout evaluation, local inference, synthetic tests, and CI. Competition data and trained
-models are intentionally stored locally. Official-data MAE and leaderboard results have
-not yet been measured.
+models are stored locally. [Target EDA](Prediction-Target.md) now covers the official
+training data. Model validation and leaderboard results are pending.
 
 [Code repository](https://github.com/aexsalomao/optiver-trading-at-the-close)

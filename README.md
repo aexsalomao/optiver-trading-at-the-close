@@ -73,6 +73,12 @@ The local prediction CSV is for inspection and does not replace the competition 
 
 ## Development
 
+Generate the [target EDA plots](docs/wiki/Prediction-Target.md) from the official data:
+
+```powershell
+uv run --group eda python analysis/target_eda.py --data data/raw/train.csv
+```
+
 Follow [CODE_STYLE.md](CODE_STYLE.md): prefer Polars for internal dataframe work,
 simple Python, and native typing syntax. The initial pandas baseline will be migrated
 in focused implementation changes.

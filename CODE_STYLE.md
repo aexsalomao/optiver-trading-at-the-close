@@ -24,9 +24,7 @@ import polars as pl
 
 
 def add_spread(frame: pl.DataFrame) -> pl.DataFrame:
-    return frame.with_columns(
-        (pl.col("ask_price") - pl.col("bid_price")).alias("spread")
-    )
+    return frame.with_columns((pl.col("ask_price") - pl.col("bid_price")).alias("spread"))
 ```
 
 The initial baseline currently uses pandas. Migrate its internal dataframe work in
@@ -81,6 +79,13 @@ Import from `typing` only when the required construct has no suitable native
 equivalent, such as `Literal`, `Protocol`, or `TypedDict`. Avoid `Any` when the actual
 structure can be described simply. Use standard-library types such as `pathlib.Path`
 where they express the input more clearly.
+
+## Plots and documentation
+
+- Build figures with `import plotly.graph_objects as go` and `go.Figure`.
+- Use Polars for plot preparation. Export PNG previews for GitHub and HTML for interactivity.
+- Publish aggregate statistics rather than raw competition rows.
+- Prefer plots, tables, and short captions. Keep prose brief.
 
 ## Existing tooling
 

@@ -19,8 +19,8 @@ jobs:
         with:
           version: "0.13.1"
           enable-cache: true
-      - run: uv sync --locked
-      - run: uv run ruff check .
-      - run: uv run ruff format --check .
-      - run: uv run ty check src
-      - run: uv run pytest
+      - run: uv sync --locked --group eda
+      - run: uv run --locked --group eda ruff check .
+      - run: uv run --locked --group eda ruff format --check .
+      - run: uv run --locked --group eda ty check src analysis
+      - run: uv run --locked --group eda pytest
