@@ -1,5 +1,7 @@
 # Kaggle inference
 
+[← Project overview](Home.md)
+
 Kaggle's competition notebook uses `optiver2023.make_env()` and `iter_test()`.
 The API yields test rows, revealed historical targets, and a sample prediction frame.
 Populate `sample_prediction['target']` and call `environment.predict(sample_prediction)`

@@ -1,5 +1,7 @@
 # Competition and data
 
+[← Project overview](Home.md)
+
 The task is to predict closing-auction stock movements using auction and order-book
 information. The target is the stock's forward 60-second WAP movement relative to the
 synthetic index, expressed in basis points. Lower MAE is better.

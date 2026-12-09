@@ -1,5 +1,7 @@
 # Getting started
 
+[← Project overview](Home.md)
+
 1. Clone `https://github.com/aexsalomao/optiver-trading-at-the-close.git`.
 2. Install [uv](https://docs.astral.sh/uv/getting-started/installation/).
 3. Run `uv sync --locked` and `uv run pytest`.
@@ -19,7 +21,10 @@
 
 ## Wiki maintenance
 
-The canonical text is versioned in `docs/wiki/` in the main repository. GitHub hosts the
-rendered wiki in the separate `optiver-trading-at-the-close.wiki.git` repository.
-After changing these Markdown files, copy them into a clone of the wiki repository,
-review its diff, commit, and push. Update the source here if you edit through GitHub's UI.
+The documentation is published as Markdown in `docs/wiki/` in the main repository.
+Links between these files include `.md` so they work in GitHub's repository viewer and
+local Markdown previews. Update these files and push the changes to maintain the documentation.
+
+The separate GitHub Wiki still needs its first page initialized before these pages can
+be published there. When copying the pages to its `optiver-trading-at-the-close.wiki.git`
+repository, adapt the relative `.md` links to the hosted wiki's page URLs.

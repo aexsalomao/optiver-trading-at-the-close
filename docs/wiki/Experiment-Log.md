@@ -1,5 +1,7 @@
 # Experiment log
 
+[← Project overview](Home.md)
+
 No experiments on the official dataset have been run yet. Synthetic tests verify
 pipeline behavior and do not measure competition performance.
 

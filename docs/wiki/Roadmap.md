@@ -1,7 +1,10 @@
 # Roadmap
 
+[← Project overview](Home.md)
+
 The [GitHub Project](https://github.com/users/aexsalomao/projects/3) and linked issues track execution.
-The project is initially private to its owner; the code and wiki are public. Initial work packages:
+The project is initially private to its owner; the code and documentation are public.
+Initial work packages:
 
 1. **Foundation:** repository, wiki, baseline pipeline, synthetic tests, and CI.
 2. **Data audit:** obtain authorized data, record version, inspect keys and missingness.

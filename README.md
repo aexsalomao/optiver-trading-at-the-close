@@ -4,7 +4,7 @@ Reproducible research starter for the [Kaggle competition](https://www.kaggle.co
 predict stock price movements relative to a synthetic index using closing-auction and order-book data.
 The evaluation metric is mean absolute error (MAE).
 
-[Wiki](https://github.com/aexsalomao/optiver-trading-at-the-close/wiki) ·
+[Project wiki](docs/wiki/Home.md) ·
 [GitHub Project](https://github.com/users/aexsalomao/projects/3) ·
 [Roadmap issues](https://github.com/aexsalomao/optiver-trading-at-the-close/issues) ·
 [Competition rules](https://www.kaggle.com/competitions/optiver-trading-at-the-close/rules)
@@ -55,7 +55,7 @@ The competition uses the provided `optiver2023` time-series API in a Kaggle note
 [`examples/kaggle_inference.py`](examples/kaggle_inference.py) shows how to call the same
 feature builder for each timestamp and submit predictions through `environment.predict`.
 Attach the source and a compatible model to the notebook with dependencies available offline;
-the exact setup is described in the [wiki](https://github.com/aexsalomao/optiver-trading-at-the-close/wiki/Kaggle-Inference).
+the exact setup is described in the [wiki](docs/wiki/Kaggle-Inference.md).
 The local prediction CSV is for inspection and does not replace the competition API.
 
 ## Repository layout
