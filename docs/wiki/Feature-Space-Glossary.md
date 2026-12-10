@@ -24,7 +24,7 @@ Use the qualifiers below when writing a diagnostic or comparing features. The [c
 | Estimand / estimator / estimate | The target quantity; the rule for inferring it; and the value produced on the data. [C05](C05-Diagnostic-Reliability-and-Computational-Fidelity.md) |
 | Identification | Whether the estimand is uniquely determined by the observable law under stated assumptions. A range rather than a point may be identified. [C04](C04-Identification-and-Sensitivity.md) |
 | Estimability | Whether a particular design and sample supply enough information for the needed precision. Identification alone does not ensure this. [C05](C05-Diagnostic-Reliability-and-Computational-Fidelity.md) |
-| Dependence / conditional independence | Dependence means a specified joint law fails to factor into its marginals. Conditional independence requires factorization given the specified conditioning variables, almost surely under their distribution. Zero Pearson correlation generally establishes neither independence nor a causal result. Owner P02. |
+| Dependence / conditional independence | Dependence means a specified joint law fails to factor into its marginals. Conditional independence requires factorization given the specified conditioning variables, almost surely under their distribution. Zero Pearson correlation generally establishes neither independence nor a causal result. [P02](P02-Joint-and-Conditional-Laws.md) |
 | Support / overlap | The region a law can occupy, and the region where relevant populations or groups can be meaningfully compared. Exact overlap and practical overlap differ when a region has very little data. [C04](C04-Identification-and-Sensitivity.md) |
 | Sensitivity analysis | Repeating a claim under specified alternative assumptions, designs or computations. Report which assumptions change the decision. [C04](C04-Identification-and-Sensitivity.md) · [C05](C05-Diagnostic-Reliability-and-Computational-Fidelity.md) |
 | Effective sample size | An estimand- and design-specific summary of precision relative to a declared reference sampling scheme. It is not simply the number of rows after filtering. [C05](C05-Diagnostic-Reliability-and-Computational-Fidelity.md) |
@@ -34,13 +34,13 @@ Use the qualifiers below when writing a diagnostic or comparing features. The [c
 
 | Term | Working definition |
 | --- | --- |
-| Nominal dimension / rank | The encoded coordinate count; and the number of linearly independent directions in a finite matrix. Numerical rank adds a tolerance and scaling convention. Owner P03. |
-| Effective rank / intrinsic dimension | Effective rank describes spectral concentration under a declared formula. Intrinsic dimension describes degrees of freedom in a specified geometric model and scale. Neither is the nominal coordinate count. Owners P03/P04. |
-| Predictive dimension | The amount of representation needed to meet a stated loss tolerance within a declared map family, environment and budget. Owner L01. |
-| Predictive information | A precise information-theoretic quantity about a target when defined, such as conditional mutual information, or a looser phrase that should be replaced by the actual estimand. Predictive risk and measured importance are different quantities. Owners P02/L01. |
-| Redundancy | A relation defined relative to a target and criterion, such as exact duplication, reconstruction under a specified distortion, or negligible incremental risk reduction given other features. Owner P02 for structure; L01 for risk. |
+| Nominal dimension / rank | The encoded coordinate count; and the number of linearly independent directions in a finite matrix. Numerical rank adds a tolerance and scaling convention. [P03](P03-Linear-Geometry-Spectrum-and-Conditioning.md) |
+| Effective rank / intrinsic dimension | Effective rank describes spectral concentration under a declared formula. Intrinsic dimension describes degrees of freedom in a specified geometric model and scale. Neither is the nominal coordinate count. [P03](P03-Linear-Geometry-Spectrum-and-Conditioning.md) for spectrum; P04 for intrinsic dimension. |
+| Predictive dimension | The amount of representation needed to meet a stated loss tolerance within a declared map family, environment and budget. [L01](L01-Relevance-Sufficiency-and-Task-Risk.md) |
+| Predictive information | A precise information-theoretic quantity about a target when defined, such as conditional mutual information, or a looser phrase that should be replaced by the actual estimand. Predictive risk and measured importance are different quantities. [P02](P02-Joint-and-Conditional-Laws.md) · [L01](L01-Relevance-Sufficiency-and-Task-Risk.md) |
+| Redundancy | A relation defined relative to a target and criterion, such as exact duplication, reconstruction under a specified distortion, or negligible incremental risk reduction given other features. [P02](P02-Joint-and-Conditional-Laws.md) for structure; [L01](L01-Relevance-Sufficiency-and-Task-Risk.md) for risk. |
 | Feature importance | An overloaded term. Name whether the result measures fitted-model reliance under a perturbation, refit gain given a baseline, or the value of acquiring a source. [D01](D01-Choose-a-Feature-Intervention.md) |
-| Inductive bias | Constraints or preferences the learning procedure places on functions, such as axis-aligned splits or coordinate penalties. The same information can be easier to use under a different feature map. Owner L02. |
+| Inductive bias | Constraints or preferences the learning procedure places on functions, such as axis-aligned splits or coordinate penalties. The same information can be easier to use under a different feature map. [L02](L02-Inductive-Bias-Sample-Efficiency-and-Optimization.md) |
 
 ## Comparing actions
 

@@ -36,6 +36,6 @@ Use the Optiver [current-row baseline](Validation-and-Baselines.md) as the compa
 
 Specify an unavailable-history path and evaluate the full eligible cohort. Compare the baseline, a baseline with only a lag-availability indicator if needed to test the mask explanation, and the candidate with the actual lag when available. Use paired forward evaluations by day, with auction-phase slices and comparable tuning. Set a minimum worthwhile MAE reduction in basis points and an acceptable latency and early-auction error limit before seeing protected results. If there is no trustworthy replay or the resulting uncertainty spans both harm and a worthwhile gain, keep the baseline for now and record what would resolve the issue.
 
-**Validated by** [D02](D02-Validation-and-Comparative-Evidence.md). The lag example is a proposal. It supplies no model result.
+**Validated by** [D02](D02-Validation-and-Comparative-Evidence.md). The [Optiver case study](Case-Optiver-Auction-Lag.md) reports the measured forward development comparison for this proposal.
 
 **Reference** Guyon and Elisseeff, [*An Introduction to Variable and Feature Selection*](https://jmlr.org/papers/volume3/guyon03a/guyon03a.pdf), for feature-selection objectives and method families.

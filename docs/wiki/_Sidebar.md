@@ -18,3 +18,5 @@
 
 - [Feature Space Wiki](Feature-Space.md)
 - [Glossary](Feature-Space-Glossary.md)
+- [Method Cards](Feature-Space-Methods.md)
+- [Case Studies](Feature-Space-Cases.md)

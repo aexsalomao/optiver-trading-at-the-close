@@ -83,3 +83,5 @@ uv run --locked --group eda python -m analysis.feature_eda --data data/raw/train
 ```
 
 **How to reuse this.** Use the original `(stock_id, date_id, seconds_in_bucket)` keys as a check after joins. A left join to the same stock-day 30 seconds earlier should preserve **5,237,980 rows** and leave **285,708 rows** without a matching timestamp, all at seconds 0, 10, and 20. Count missing source values separately from those expected gaps.
+
+The [auction lag case study](Case-Optiver-Auction-Lag.md) reproduces the lag coverage and compares its predictive value on three forward development windows.

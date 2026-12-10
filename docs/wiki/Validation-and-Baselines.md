@@ -35,3 +35,5 @@ evaluate on fresh walk-forward folds, and implement a separately documented all-
 - Record actual runtime and memory before increasing model complexity.
 
 No official-data score is claimed by the scaffold.
+
+The [auction lag case study](Case-Optiver-Auction-Lag.md) reports a separate fixed-budget forward development comparison using the current-row feature builder.
