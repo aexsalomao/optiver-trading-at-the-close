@@ -13,3 +13,8 @@
 
 [Code](https://github.com/aexsalomao/optiver-trading-at-the-close) ·
 [Issues](https://github.com/aexsalomao/optiver-trading-at-the-close/issues)
+
+## Feature space reference
+
+- [Feature Space Wiki](Feature-Space.md)
+- [Glossary](Feature-Space-Glossary.md)
