@@ -19,4 +19,6 @@ Record the contributing sample for each pair. Pairwise-complete covariances esti
 
 In the [parity case](Case-Parity-and-XOR.md), $A$ and $B$ are independent fair bits, and $C=A\oplus B$. Every pair is independent in the defined population. Only four of the eight triple states can occur. This proves that even exact pairwise independence can coexist with deterministic joint dependence. The separate supervised XOR case belongs to [L01](L01-Relevance-Sufficiency-and-Task-Risk.md).
 
+The [structured dependence benchmark](Method-Structured-Dependence.md) compares Pearson and partial correlations with a sparse Gaussian precision estimate. It recovers a known conditional graph, then shows a nonlinear relationship that a Gaussian edge screen misses.
+
 **Reference** [Distance covariance and dependence testing](https://arxiv.org/abs/0803.4101) gives one example of a generalization beyond linear correlation. Its estimation and testing conditions still matter.

@@ -22,3 +22,13 @@ These cases test routes from a scientific question to a feature decision. Each c
 | Rare events and label delay | Hold the alert policy fixed and compare cohorts at a declared prediction age. Keep eligible cases and positive-event counts visible, and separate pending outcomes. | Precision for a live decision, policy effects on who receives an action, or outcomes that stay selectively unobserved. |
 
 Both the [Phase 2 runner](../../analysis/wiki_phase2.py) and [Phase 3 runner](../../analysis/wiki_phase3.py) use the repository's locked environment. The Optiver and measurement cases read local files from their documented sources. The digits dataset is bundled with scikit-learn, and the known-truth experiments require no additional data.
+
+## Phase 4 method benchmarks
+
+| Benchmark | Baseline comparison | Observed boundary |
+| --- | --- | --- |
+| [Covariance shrinkage](Method-Covariance-Shrinkage.md#benchmark-and-failure-case) | Sample and diagonal covariance versus Ledoit–Wolf on the same independent draws. | Shrinkage helps the correlated regime; an identity target loses to the diagonal baseline when scale differences matter. |
+| [Structured dependence](Method-Structured-Dependence.md#benchmark-marginal-links-versus-a-known-chain) | Thresholded Pearson and unpenalized partial correlations versus a tuned graphical lasso. | Sparse estimation recovered the simulated Gaussian chain. A zero linear edge missed a quadratic relationship outside the model. |
+| [Calibrated geometry](Method-Calibrated-Geometry.md#benchmark-a-noisy-ring-and-an-independent-anisotropic-cloud) | Global variance and local curves compared with a matched-marginal scale-search null. | A noisy ring has an intermediate-scale signal. Unequal coordinate scales alone explain the apparently linear independent cloud. |
+
+The [Phase 4 runner](../../analysis/wiki_phase4.py) reproduces all three benchmarks without external data.

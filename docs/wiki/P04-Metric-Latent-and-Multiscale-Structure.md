@@ -24,4 +24,6 @@ The [source-grouped digits case](Case-Source-Grouped-Representation.md) compares
 
 Use an exact neighborhood baseline or verify approximate neighbor recall on a suitable subset. Compare metrics and projections on the same eligible evaluation units, with an explicit relevance endpoint through [L01](L01-Relevance-Sufficiency-and-Task-Risk.md) and [D02](D02-Validation-and-Comparative-Evidence.md). If the apparent structure rests on repeated sources, a poorly resolved scale or an arbitrary metric, keep it as a descriptive finding.
 
+The [calibrated geometry benchmark](Method-Calibrated-Geometry.md) repeats a multiscale neighborhood search under a matched-marginal null. It shows how apparently one-dimensional neighborhoods can arise from coordinate scales alone.
+
 **References** [Levina and Bickel on local intrinsic dimension](https://proceedings.neurips.cc/paper/2004/hash/74934548253bcab8490ebd74afed7031-Abstract.html) and [Wasserman's topological data analysis survey](https://www.annualreviews.org/content/journals/10.1146/annurev-statistics-031017-100045).

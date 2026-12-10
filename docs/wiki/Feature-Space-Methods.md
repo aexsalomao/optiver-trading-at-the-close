@@ -4,6 +4,16 @@
 
 These cards specify what to estimate, when the computation is admissible, and when a result should change a decision. The thresholds below are case criteria or mathematical checks. Set new practical thresholds from the decision and its costs.
 
+## Phase 4 advanced methods
+
+| Card | Use when | Start with / failure case |
+| --- | --- | --- |
+| [M4-03 · Covariance shrinkage](Method-Covariance-Shrinkage.md) | A usable covariance matters for scoring, inversion or projections in a wide or noisy design. | Compare with sample and diagonal estimates. Shrinking to a common variance can lose useful scale differences. |
+| [M3-02 · Structured dependence](Method-Structured-Dependence.md) | The decision concerns conditional associations and a sparse Gaussian model is defensible. | Compare marginal and unpenalized partial associations. A zero linear edge can miss a nonlinear relationship. |
+| [M4-04 · Calibrated geometry](Method-Calibrated-Geometry.md) | A geometry claim changes a neighborhood or representation decision. | Compare a global summary and a matched scale-search reference. Anisotropic independent noise can look one-dimensional. |
+
+Keep each advanced method entry tied to an estimand, a baseline and a failure regime. When changing the computation, rerun its fixed-seed benchmark, check the reported values and declared search, and verify the links to the owning property and relevant decision. A successful simulation justifies the documented diagnostic under its design. A real-data decision needs separate evidence.
+
 ## M1-01. Exact history and coverage
 
 **Type and status** Diagnostic · draft. **Owner** [C02](C02-Record-Integrity-and-Measurement.md) and [P05](P05-Temporal-Spatial-and-Grouped-Processes.md). **Evidence and regime** Verified keys, a declared clock, masks and ordered or grouped records. **Prerequisite** [C01](C01-Observation-Task-and-Information-Contracts.md). **Reviewed** 2026-12-10.

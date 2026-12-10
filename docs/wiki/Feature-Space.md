@@ -2,7 +2,7 @@
 
 [← Project overview](Home.md) · [Glossary](Feature-Space-Glossary.md) · [Method cards](Feature-Space-Methods.md) · [Case studies](Feature-Space-Cases.md)
 
-This reference starts with the information a system can use, then asks what a diagnostic establishes and which decision it could change. The chapter registry follows the [wiki architecture](../../documents/deep-dive-eda-architecture.md). Phase 3 extends the worked cases to measurement agreement, new-source representations, and deployment with delayed labels.
+This reference starts with the information a system can use, then asks what a diagnostic establishes and which decision it could change. The chapter registry follows the [wiki architecture](../../documents/deep-dive-eda-architecture.md). Phase 4 adds [advanced method benchmarks](Feature-Space-Cases.md#phase-4-method-benchmarks) with simple baselines, failure regimes and reproducible comparisons.
 
 ## Find an answer
 
@@ -19,6 +19,9 @@ This reference starts with the information a system can use, then asks what a di
 | Two probes give almost identical rankings. Can one replace the other? | [Small measured sample](Case-Small-Measured-Sample.md) → [C02 · Record integrity and measurement](C02-Record-Integrity-and-Measurement.md) |
 | Is my embedding recovering useful structure or finding other views of the same source? | [Source-grouped representation](Case-Source-Grouped-Representation.md) → [P04 · Metric and latent structure](P04-Metric-Latent-and-Multiscale-Structure.md) |
 | The alert rate is unchanged and many labels are pending. Can we judge model risk? | [Rare events and delayed labels](Case-Rare-Events-and-Delayed-Labels.md) → [P06 · Shift](P06-Environments-Overlap-and-Shift.md) → [D03 · Reassessment](D03-Deployment-Evidence-and-Reassessment.md) |
+| My covariance is singular. Which structure is safe to impose? | [Covariance shrinkage](Method-Covariance-Shrinkage.md) |
+| Which dependencies survive conditioning on the other features? | [Structured dependence](Method-Structured-Dependence.md) |
+| Does the apparent local dimension survive a matched scale baseline? | [Calibrated geometry](Method-Calibrated-Geometry.md) |
 
 For a new project, fill out [C01](C01-Observation-Task-and-Information-Contracts.md) and protect the [D02 evaluation](D02-Validation-and-Comparative-Evidence.md#choose-the-evaluation-target-and-split) before profiling data that might influence the feature pipeline. Use [C04](C04-Identification-and-Sensitivity.md) to check whether the claim is identifiable, [C05](C05-Diagnostic-Reliability-and-Computational-Fidelity.md) to judge the evidence, and [D01](D01-Choose-a-Feature-Intervention.md) to record the alternatives and proposed experiment. The [Optiver feature profile](Feature-EDA.md), [target definition](Prediction-Target.md) and [baseline protocol](Validation-and-Baselines.md) are project examples.
 

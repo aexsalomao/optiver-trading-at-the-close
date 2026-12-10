@@ -18,4 +18,6 @@ Use direct SVD or a suitable QR method before attributing a large coefficient to
 
 A diagnostic threshold on variance retained is a reconstruction criterion. For a predictive decision, compare a projected model, a full regularized model and plausible targeted contrasts using [D02](D02-Validation-and-Comparative-Evidence.md). The [low-variance signal case](Case-Low-Variance-Signal.md) retains over 99.99% of feature variance in the first component while losing the target, and shows how duplicate columns alter ridge's effective penalty. The [spectral method card](Feature-Space-Methods.md#m4-01-spectrum-and-task-aware-projections) gives checks for applying the diagnostic.
 
+If conditioning or scoring depends on covariance estimation, the [shrinkage benchmark](Method-Covariance-Shrinkage.md) compares a sample matrix, a diagonal baseline and Ledoit–Wolf under both correlated and unequal-variance populations.
+
 **Reference** Golub and Van Loan, [*Matrix Computations*](https://www.press.jhu.edu/books/title/10678/matrix-computations), for SVD, conditioning and numerical linear algebra.
