@@ -2,7 +2,7 @@
 
 [← Project overview](Home.md) · [Glossary](Feature-Space-Glossary.md) · [Method cards](Feature-Space-Methods.md) · [Case studies](Feature-Space-Cases.md)
 
-This reference starts with the information a system can use, then asks what a diagnostic establishes and which decision it could change. The chapter registry follows the [wiki architecture](../../documents/deep-dive-eda-architecture.md). Phase 2 builds on the evidence and decision workflow with three linked cases, reproducible comparisons and method cards.
+This reference starts with the information a system can use, then asks what a diagnostic establishes and which decision it could change. The chapter registry follows the [wiki architecture](../../documents/deep-dive-eda-architecture.md). Phase 3 extends the worked cases to measurement agreement, new-source representations, and deployment with delayed labels.
 
 ## Find an answer
 
@@ -16,6 +16,9 @@ This reference starts with the information a system can use, then asks what a di
 | All the pairwise checks look harmless. Could a useful joint pattern still be present? | [Parity and XOR](Case-Parity-and-XOR.md) → [P02 · Joint laws](P02-Joint-and-Conditional-Laws.md) |
 | The top component explains almost all the variance. Can I discard the rest? | [Low-variance signal](Case-Low-Variance-Signal.md) → [P03 · Spectrum and conditioning](P03-Linear-Geometry-Spectrum-and-Conditioning.md) |
 | Does a same-session lag survive timing checks and improve a forward comparison? | [Optiver auction lag](Case-Optiver-Auction-Lag.md) → [P05 · Indexed processes](P05-Temporal-Spatial-and-Grouped-Processes.md) |
+| Two probes give almost identical rankings. Can one replace the other? | [Small measured sample](Case-Small-Measured-Sample.md) → [C02 · Record integrity and measurement](C02-Record-Integrity-and-Measurement.md) |
+| Is my embedding recovering useful structure or finding other views of the same source? | [Source-grouped representation](Case-Source-Grouped-Representation.md) → [P04 · Metric and latent structure](P04-Metric-Latent-and-Multiscale-Structure.md) |
+| The alert rate is unchanged and many labels are pending. Can we judge model risk? | [Rare events and delayed labels](Case-Rare-Events-and-Delayed-Labels.md) → [P06 · Shift](P06-Environments-Overlap-and-Shift.md) → [D03 · Reassessment](D03-Deployment-Evidence-and-Reassessment.md) |
 
 For a new project, fill out [C01](C01-Observation-Task-and-Information-Contracts.md) and protect the [D02 evaluation](D02-Validation-and-Comparative-Evidence.md#choose-the-evaluation-target-and-split) before profiling data that might influence the feature pipeline. Use [C04](C04-Identification-and-Sensitivity.md) to check whether the claim is identifiable, [C05](C05-Diagnostic-Reliability-and-Computational-Fidelity.md) to judge the evidence, and [D01](D01-Choose-a-Feature-Intervention.md) to record the alternatives and proposed experiment. The [Optiver feature profile](Feature-EDA.md), [target definition](Prediction-Target.md) and [baseline protocol](Validation-and-Baselines.md) are project examples.
 
@@ -33,15 +36,15 @@ IDs are stable. Draft chapters have an initial reference page. Planned chapters 
 | II · Observable feature structure | [P01](P01-Marginal-Laws-Support-and-Constraints.md) | What do marginal laws, support and constraints show? | Draft |
 | II | [P02](P02-Joint-and-Conditional-Laws.md) | What joint or conditional structure is present? | Draft |
 | II | [P03](P03-Linear-Geometry-Spectrum-and-Conditioning.md) | Which linear directions, spectra and conditioning matter? | Draft |
-| II | P04 | What structure depends on the metric, scale or latent model? | Planned |
+| II | [P04](P04-Metric-Latent-and-Multiscale-Structure.md) | What structure depends on the metric, scale or latent model? | Draft |
 | II | [P05](P05-Temporal-Spatial-and-Grouped-Processes.md) | How do time, space and groups change the analysis? | Draft |
-| II | P06 | What changes across environments and where is there overlap? | Planned |
+| II | [P06](P06-Environments-Overlap-and-Shift.md) | What changes across environments and where is there overlap? | Draft |
 | III · Learning and representations | [L01](L01-Relevance-Sufficiency-and-Task-Risk.md) | What is relevant for this target, loss and baseline? | Draft |
 | III | [L02](L02-Inductive-Bias-Sample-Efficiency-and-Optimization.md) | What can this model class and training budget learn from the representation? | Draft |
 | III | [L03](L03-Feature-Maps-and-the-Price-of-Information.md) | What does a feature map change, preserve or cost? | Draft |
 | IV · Decisions and verification | [D01](D01-Choose-a-Feature-Intervention.md) | Which feature intervention is worth testing? | Draft |
 | IV | [D02](D02-Validation-and-Comparative-Evidence.md) | What comparison would justify a decision? | Draft |
-| IV | D03 | What should trigger reassessment in deployment? | Planned |
+| IV | [D03](D03-Deployment-Evidence-and-Reassessment.md) | What should trigger reassessment in deployment? | Draft |
 
 ### Page conventions
 
