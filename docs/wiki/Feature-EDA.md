@@ -29,7 +29,7 @@ values after those exclusions. P1, P50, and P99 are the 1st percentile, median, 
 | `ask_size` | Float64 | 5,237,980 | 0 | 0 | 2,623,254 | 87 | 0 / 5.4405e+07 | 171.15 / 23018 / 4.4548e+05 |
 | `wap` | Float64 | 5,237,760 | 220 | 0 | 31,506 | 0 | 0.93801 / 1.0777 | 0.99337 / 1 / 1.0071 |
 
-**What we learned.** `stock_id` identifies a stock and `imbalance_buy_sell_flag` encodes a category. `seconds_in_bucket` measures elapsed time. Keep meaningful zeros, including second 0 and the no-imbalance flag.
+**What we learned.** All **95,236 observed stock-days** contain all 55 snapshots from second 0 to 540. The full stock-by-day grid has **964 absent pairs**. Keep lags within a stock and day and match on elapsed seconds. A shift within stock alone could pull a prior day's last snapshot into the start of the next session.
 
 ## How complete are the inputs?
 
@@ -47,7 +47,7 @@ FOR each input column:
     plot both counts as percentages of all rows
 ```
 
-**What we learned.** Keep price gaps missing when `near_price` or `far_price` is unavailable. A zero gap should mean the two observed prices are equal. Check coverage again after combining fields, since the plot counts each column separately.
+**What we learned.** Both indicative prices are missing on all **2,857,080 rows before second 300**. From 300 onward, near price is available on **99.996%** of rows and far price on **98.43%**. Requiring both would keep only **44.7%** of the file and drop every early snapshot. Keep those gaps missing early and use the available order-book inputs.
 
 ## What do the values look like?
 
@@ -71,7 +71,7 @@ FOR each input column:
     plot each count divided by the total number of valid values
 ```
 
-**What we learned.** Use the plot for the shape of the bulk of the data and the table for the extremes. Inspect extreme values before setting clipping bounds or building ratios. Quoted sizes have long right tails, so a log-scaled size is worth testing later. WAP clusters near 1 because prices are normalized.
+**What we learned.** Median bid size is **21,969 USD** and P99 is **440,442 USD**. Test `log1p(bid_size)` as a way to compress the upper tail while preserving zero. `far_price` reaches **437.95** although P99.9 is **1.107**. The largest absolute far-to-WAP gap is **4,385,284 bps**, using `10,000 * abs(far_price / wap - 1)`. Inspect those rows before using an unbounded gap in a feature.
 
 [Interactive Plotly report (download and open)](assets/features/index.html) ·
 [Analysis source](../../analysis/feature_eda.py)
@@ -82,6 +82,4 @@ FOR each input column:
 uv run --locked --group eda python -m analysis.feature_eda --data data/raw/train.csv
 ```
 
-**How to reuse this.** Compare new extracts or feature tables with this profile.
-Changes in row count, data type, missingness, or range give us specific checks to
-run after a join or transformation.
+**How to reuse this.** Use the original `(stock_id, date_id, seconds_in_bucket)` keys as a check after joins. A left join to the same stock-day 30 seconds earlier should preserve **5,237,980 rows** and leave **285,708 rows** without a matching timestamp, all at seconds 0, 10, and 20. Count missing source values separately from those expected gaps.

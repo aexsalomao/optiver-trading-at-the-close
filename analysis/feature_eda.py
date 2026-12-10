@@ -163,7 +163,82 @@ def make_figures(frame: pl.DataFrame) -> tuple[list[Profile], go.Figure, go.Figu
     return profiles, coverage, distributions
 
 
-def render_page(profiles: list[Profile], count: int, source: str, fields: list[str]) -> str:
+def market_notes(frame: pl.DataFrame) -> dict[str, str]:
+    """Summarize the checks that inform Optiver joins, fallbacks, and transforms."""
+    notes = {}
+    clock = "seconds_in_bucket"
+    stock_day = ["stock_id", "date_id"]
+    if {*stock_day, clock} <= set(frame.columns):
+        times = frame[clock].unique().sort().to_list()
+        grid = frame.group_by(stock_day).agg(pl.len(), pl.col(clock).n_unique().alias("ticks"))
+        complete = grid.filter((pl.col("len") == 55) & (pl.col("ticks") == 55)).height
+        if times == list(range(0, 541, 10)) and complete == grid.height:
+            possible = frame["stock_id"].n_unique() * frame["date_id"].n_unique()
+            notes["profile"] = (
+                f"All **{complete:,} observed stock-days** contain all 55 snapshots from "
+                f"second 0 to 540. The full stock-by-day grid has **{possible - complete:,} "
+                "absent pairs**. Keep lags within a stock and day and match on elapsed "
+                "seconds. A shift within stock alone could pull a prior day's last snapshot "
+                "into the start of the next session."
+            )
+            lag_unavailable = frame.filter(pl.col(clock) < 30).height
+            notes["reuse"] = (
+                "Use the original `(stock_id, date_id, seconds_in_bucket)` keys as a check "
+                f"after joins. A left join to the same stock-day 30 seconds earlier should "
+                f"preserve **{frame.height:,} rows** and leave **{lag_unavailable:,} rows** "
+                "without a matching timestamp, all at seconds 0, 10, and 20. "
+                "Count missing source values separately from those expected gaps."
+            )
+
+    if {clock, "near_price", "far_price"} <= set(frame.columns):
+        near = pl.col("near_price").is_finite().fill_null(False)
+        far = pl.col("far_price").is_finite().fill_null(False)
+        early = frame.filter(pl.col(clock) < 300)
+        late = frame.filter(pl.col(clock) >= 300)
+        before_available = early.select((near | far).sum()).item()
+        if early.height and late.height and before_available == 0:
+            after = late.select(
+                near.mean().alias("near"),
+                far.mean().alias("far"),
+                (near & far).sum().alias("both"),
+            ).row(0, named=True)
+            notes["coverage"] = (
+                f"Both indicative prices are missing on all **{early.height:,} rows "
+                f"before second 300**. From 300 onward, near price is available on "
+                f"**{after['near']:.3%}** of rows and far price on **{after['far']:.2%}**. "
+                f"Requiring both would keep only **{after['both'] / frame.height:.1%}** "
+                "of the file and drop every early snapshot. Keep those gaps missing early "
+                "and use the available order-book inputs."
+            )
+
+    if {"bid_size", "far_price", "wap"} <= set(frame.columns):
+        bid_size = pl.col("bid_size").filter(pl.col("bid_size").is_finite())
+        far = pl.col("far_price")
+        far_valid = far.filter(far.is_finite())
+        far_gap = ((far / pl.col("wap") - 1) * 10_000).abs()
+        tail = frame.select(
+            bid_size.median().alias("size_median"),
+            bid_size.quantile(0.99, interpolation="linear").alias("size_p99"),
+            far_valid.quantile(0.999, interpolation="linear").alias("far_p999"),
+            far_valid.max().alias("far_max"),
+            far_gap.filter((pl.col("wap") > 0) & far_gap.is_finite()).max().alias("max_gap"),
+        ).row(0, named=True)
+        if all(value is not None for value in tail.values()):
+            notes["distribution"] = (
+                f"Median bid size is **{tail['size_median']:,.0f} USD** and P99 is "
+                f"**{tail['size_p99']:,.0f} USD**. Test `log1p(bid_size)` as a way to "
+                "compress the upper tail while preserving zero. "
+                f"`far_price` reaches **{tail['far_max']:.2f}** although P99.9 is "
+                f"**{tail['far_p999']:.3f}**. The largest absolute far-to-WAP gap is "
+                f"**{tail['max_gap']:,.0f} bps**, using `10,000 * abs(far_price / wap - 1)`. "
+                "Inspect those rows before using an unbounded gap in a feature."
+            )
+    return notes
+
+
+def render_page(
+    profiles: list[Profile], count: int, source: str, fields: list[str], notes: dict[str, str]
+) -> str:
     table = "\n".join(profile.table_row() for profile in profiles)
     exclusions = ""
     if fields:
@@ -177,38 +252,27 @@ def render_page(profiles: list[Profile], count: int, source: str, fields: list[s
             f" The lowest coverage is `{least_complete.name}` "
             f"at **{least_complete.valid / count:.1%}**."
         )
-    names = {profile.name for profile in profiles}
-    profile_note = (
+    profile_note = notes.get(
+        "profile",
         "Storage type and feature meaning are separate. Check which integers represent "
         "categories and which represent ordered measurements. Keep observed zeros distinct "
-        "from missing values."
+        "from missing values.",
     )
-    if {"stock_id", "imbalance_buy_sell_flag", "seconds_in_bucket"} <= names:
-        profile_note = (
-            "`stock_id` identifies a stock and `imbalance_buy_sell_flag` encodes a category. "
-            "`seconds_in_bucket` measures elapsed time. Keep meaningful zeros, including "
-            "second 0 and the no-imbalance flag."
-        )
-    coverage_note = (
+    coverage_note = notes.get(
+        "coverage",
         "A derived feature can only use the values its inputs provide. Check how many rows "
         "remain usable when combining columns, and preserve missingness where it carries "
-        "information about availability."
+        "information about availability.",
     )
-    if {"near_price", "far_price"} <= names:
-        coverage_note = (
-            "Keep price gaps missing when `near_price` or `far_price` is unavailable. "
-            "A zero gap should mean the two observed prices are equal. Check coverage "
-            "again after combining fields, since the plot counts each column separately."
-        )
-    distribution_note = (
+    distribution_note = notes.get(
+        "distribution",
         "Use the plot for the shape of the bulk of the data and the table for the extremes. "
-        "Inspect extreme values before setting clipping bounds or building ratios."
+        "Inspect extreme values before setting clipping bounds or building ratios.",
     )
-    if {"bid_size", "ask_size", "wap"} <= names:
-        distribution_note += (
-            " Quoted sizes have long right tails, so a log-scaled size is worth testing later. "
-            "WAP clusters near 1 because prices are normalized."
-        )
+    reuse_note = notes.get(
+        "reuse",
+        "Compare row counts, data types, missingness, and ranges after joins or transformations.",
+    )
     return f"""# Feature EDA (X)
 
 [Project overview](Home.md) · [Competition and data](Competition-and-Data.md)
@@ -280,9 +344,7 @@ FOR each input column:
 uv run --locked --group eda python -m analysis.feature_eda --data data/raw/train.csv
 ```
 
-**How to reuse this.** Compare new extracts or feature tables with this profile.
-Changes in row count, data type, missingness, or range give us specific checks to
-run after a join or transformation.
+**How to reuse this.** {reuse_note}
 """
 
 
@@ -298,10 +360,12 @@ def main() -> None:
     inputs = [column for column in columns if column not in excluded]
     if not inputs:
         raise ValueError("Expected at least one input column")
-    frame = source.select(inputs).collect()
+    context = ["date_id"] if "date_id" in columns and "date_id" not in inputs else []
+    frame = source.select(*inputs, *context).collect()
     if frame.is_empty():
         raise ValueError("Expected at least one input row")
-    profiles, coverage, distributions = make_figures(frame)
+    profiles, coverage, distributions = make_figures(frame.select(inputs))
+    notes = market_notes(frame)
 
     wiki = ROOT / "docs/wiki"
     output = wiki / "assets/features"
@@ -321,11 +385,11 @@ def main() -> None:
     ]
     (output / "index.html").write_text("\n".join(parts), encoding="utf-8")
     (wiki / "Feature-EDA.md").write_text(
-        render_page(profiles, frame.height, args.data.name, excluded),
+        render_page(profiles, frame.height, args.data.name, excluded, notes),
         encoding="utf-8",
         newline="\n",
     )
-    print(f"Profiled {frame.width} inputs across {frame.height:,} rows.")
+    print(f"Profiled {len(inputs)} inputs across {frame.height:,} rows.")
 
 
 if __name__ == "__main__":
