@@ -177,6 +177,38 @@ def render_page(profiles: list[Profile], count: int, source: str, fields: list[s
             f" The lowest coverage is `{least_complete.name}` "
             f"at **{least_complete.valid / count:.1%}**."
         )
+    names = {profile.name for profile in profiles}
+    profile_note = (
+        "Storage type and feature meaning are separate. Check which integers represent "
+        "categories and which represent ordered measurements. Keep observed zeros distinct "
+        "from missing values."
+    )
+    if {"stock_id", "imbalance_buy_sell_flag", "seconds_in_bucket"} <= names:
+        profile_note = (
+            "`stock_id` identifies a stock and `imbalance_buy_sell_flag` encodes a category. "
+            "`seconds_in_bucket` measures elapsed time. Keep meaningful zeros, including "
+            "second 0 and the no-imbalance flag."
+        )
+    coverage_note = (
+        "A derived feature can only use the values its inputs provide. Check how many rows "
+        "remain usable when combining columns, and preserve missingness where it carries "
+        "information about availability."
+    )
+    if {"near_price", "far_price"} <= names:
+        coverage_note = (
+            "Keep price gaps missing when `near_price` or `far_price` is unavailable. "
+            "A zero gap should mean the two observed prices are equal. Check coverage "
+            "again after combining fields, since the plot counts each column separately."
+        )
+    distribution_note = (
+        "Use the plot for the shape of the bulk of the data and the table for the extremes. "
+        "Inspect extreme values before setting clipping bounds or building ratios."
+    )
+    if {"bid_size", "ask_size", "wap"} <= names:
+        distribution_note += (
+            " Quoted sizes have long right tails, so a log-scaled size is worth testing later. "
+            "WAP clusters near 1 because prices are normalized."
+        )
     return f"""# Feature EDA (X)
 
 [Project overview](Home.md) · [Competition and data](Competition-and-Data.md)
@@ -195,6 +227,8 @@ values after those exclusions. P1, P50, and P99 are the 1st percentile, median, 
 | --- | --- | ---: | ---: | ---: | ---: | ---: | --- | --- |
 {table}
 
+**What we learned.** {profile_note}
+
 ## How complete are the inputs?
 
 {coverage}
@@ -210,6 +244,8 @@ FOR each input column:
     infinite = count(positive or negative infinity)
     plot both counts as percentages of all rows
 ```
+
+**What we learned.** {coverage_note}
 
 ## What do the values look like?
 
@@ -233,6 +269,8 @@ FOR each input column:
     plot each count divided by the total number of valid values
 ```
 
+**What we learned.** {distribution_note}
+
 [Interactive Plotly report (download and open)](assets/features/index.html) ·
 [Analysis source](../../analysis/feature_eda.py)
 
@@ -241,6 +279,10 @@ FOR each input column:
 ```powershell
 uv run --locked --group eda python -m analysis.feature_eda --data data/raw/train.csv
 ```
+
+**How to reuse this.** Compare new extracts or feature tables with this profile.
+Changes in row count, data type, missingness, or range give us specific checks to
+run after a join or transformation.
 """
 
 

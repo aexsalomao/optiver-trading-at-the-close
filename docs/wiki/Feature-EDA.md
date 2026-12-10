@@ -29,6 +29,8 @@ values after those exclusions. P1, P50, and P99 are the 1st percentile, median, 
 | `ask_size` | Float64 | 5,237,980 | 0 | 0 | 2,623,254 | 87 | 0 / 5.4405e+07 | 171.15 / 23018 / 4.4548e+05 |
 | `wap` | Float64 | 5,237,760 | 220 | 0 | 31,506 | 0 | 0.93801 / 1.0777 | 0.99337 / 1 / 1.0071 |
 
+**What we learned.** `stock_id` identifies a stock and `imbalance_buy_sell_flag` encodes a category. `seconds_in_bucket` measures elapsed time. Keep meaningful zeros, including second 0 and the no-imbalance flag.
+
 ## How complete are the inputs?
 
 **5 of 13 inputs** have a valid value on every row. The lowest coverage is `far_price` at **44.7%**.
@@ -44,6 +46,8 @@ FOR each input column:
     infinite = count(positive or negative infinity)
     plot both counts as percentages of all rows
 ```
+
+**What we learned.** Keep price gaps missing when `near_price` or `far_price` is unavailable. A zero gap should mean the two observed prices are equal. Check coverage again after combining fields, since the plot counts each column separately.
 
 ## What do the values look like?
 
@@ -67,6 +71,8 @@ FOR each input column:
     plot each count divided by the total number of valid values
 ```
 
+**What we learned.** Use the plot for the shape of the bulk of the data and the table for the extremes. Inspect extreme values before setting clipping bounds or building ratios. Quoted sizes have long right tails, so a log-scaled size is worth testing later. WAP clusters near 1 because prices are normalized.
+
 [Interactive Plotly report (download and open)](assets/features/index.html) ·
 [Analysis source](../../analysis/feature_eda.py)
 
@@ -75,3 +81,7 @@ FOR each input column:
 ```powershell
 uv run --locked --group eda python -m analysis.feature_eda --data data/raw/train.csv
 ```
+
+**How to reuse this.** Compare new extracts or feature tables with this profile.
+Changes in row count, data type, missingness, or range give us specific checks to
+run after a join or transformation.
