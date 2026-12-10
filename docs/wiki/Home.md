@@ -6,7 +6,7 @@ GitHub Projects for the roadmap.
 
 - [Getting Started](Getting-Started.md)
 - [Competition and Data](Competition-and-Data.md)
-- [Feature EDA (X)](Feature-EDA.md)
+- [Feature EDA (X) - Overview](Feature-EDA.md)
 - [Prediction Target: y](Prediction-Target.md)
 - [Validation and Baselines](Validation-and-Baselines.md)
 - [Kaggle Inference](Kaggle-Inference.md)

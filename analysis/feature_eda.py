@@ -12,6 +12,7 @@ from plotly import io as pio
 from plotly.subplots import make_subplots
 
 ROOT = Path(__file__).resolve().parents[1]
+PAGE_TITLE = "Feature EDA (X) - Overview"
 EXCLUDED = ("target", "date_id", "time_id", "row_id")
 MAX_INTEGER_LEVELS = 256
 MAX_CATEGORIES = 20
@@ -273,7 +274,7 @@ def render_page(
         "reuse",
         "Compare row counts, data types, missingness, and ranges after joins or transformations.",
     )
-    return f"""# Feature EDA (X)
+    return f"""# {PAGE_TITLE}
 
 [Project overview](Home.md) · [Competition and data](Competition-and-Data.md)
 
@@ -376,7 +377,7 @@ def main() -> None:
         scale=1.5,
     )
     parts = [
-        '<!doctype html><html lang="en"><meta charset="utf-8"><title>Feature EDA</title>',
+        f'<!doctype html><html lang="en"><meta charset="utf-8"><title>{PAGE_TITLE}</title>',
         coverage.to_html(full_html=False, include_plotlyjs="cdn", div_id="feature-coverage"),
         distributions.to_html(
             full_html=False, include_plotlyjs=False, div_id="feature-distributions"

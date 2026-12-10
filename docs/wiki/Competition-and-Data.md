@@ -9,7 +9,7 @@ synthetic index, expressed in basis points. Lower MAE is better.
 Read [Prediction Target: y](Prediction-Target.md) for the exact formula, worked
 examples, interpretation, label availability, and modeling implications.
 
-[Feature EDA (X)](Feature-EDA.md) profiles the coverage and distribution of each raw input.
+[Feature EDA (X) - Overview](Feature-EDA.md) profiles the coverage and distribution of each raw input.
 
 ## Input groups
 
