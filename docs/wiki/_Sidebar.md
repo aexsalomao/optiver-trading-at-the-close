@@ -10,6 +10,8 @@
   - [Learning features from the target · 25 studies](Target-Informed-Feature-Engineering.md)
 - [Synthetic index weights](Synthetic-Index-Weights.md)
   - [25 feature studies and ablations](Synthetic-Index-Catalog.md)
+- [Deep learning and CatBoost ensembles](Deep-Learning-Models.md)
+  - [Forward results](Deep-Learning-Models.md#the-leading-blend-by-window) · [Ablations](Deep-Learning-Models.md#architecture-ablations)
 - [Validation and Baselines](Validation-and-Baselines.md)
 - [Kaggle Inference](Kaggle-Inference.md)
 - [Experiment Log](Experiment-Log.md)

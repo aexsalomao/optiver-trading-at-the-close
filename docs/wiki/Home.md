@@ -11,6 +11,7 @@ GitHub Projects for the roadmap.
   - [Learning features from the target · 25 studies](Target-Informed-Feature-Engineering.md)
 - [Synthetic index weights](Synthetic-Index-Weights.md)
   - [25 feature studies and ablations](Synthetic-Index-Catalog.md)
+- [Five deep learning models and CatBoost ensembles](Deep-Learning-Models.md)
 - [Validation and Baselines](Validation-and-Baselines.md)
 - [Kaggle Inference](Kaggle-Inference.md)
 - [Experiment Log](Experiment-Log.md)
@@ -24,5 +25,8 @@ holdout evaluation, local inference, synthetic tests, and CI. Competition data a
 models are stored locally. [Target EDA](Prediction-Target.md) now covers the official
 training data. The [synthetic index study](Synthetic-Index-Weights.md#do-the-weights-improve-forecasts)
 compares CatBoost forecasts across four forward windows using local competition data.
+On those same windows, [adding a 25% temporal convolutional network forecast](Deep-Learning-Models.md#the-leading-blend-by-window)
+reduced the full CatBoost model's pooled local validation MAE from 6.114594 to 6.110462 bps.
+The original 101-input tree still won the last window. The blend needs fresh validation.
 
 [Code repository](https://github.com/aexsalomao/optiver-trading-at-the-close)
