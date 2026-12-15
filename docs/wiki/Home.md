@@ -8,17 +8,21 @@ GitHub Projects for the roadmap.
 - [Competition and Data](Competition-and-Data.md)
 - [Feature EDA (X) - Overview](Feature-EDA.md)
 - [Prediction Target: y](Prediction-Target.md)
+  - [Learning features from the target · 25 studies](Target-Informed-Feature-Engineering.md)
+- [Synthetic index weights](Synthetic-Index-Weights.md)
+  - [25 feature studies and ablations](Synthetic-Index-Catalog.md)
 - [Validation and Baselines](Validation-and-Baselines.md)
 - [Kaggle Inference](Kaggle-Inference.md)
 - [Experiment Log](Experiment-Log.md)
 - [Roadmap](Roadmap.md)
 - [Code Style](../../CODE_STYLE.md)
 
-## Initial state
+## Research status
 
 The repository includes a LightGBM baseline with current-row features, chronological
 holdout evaluation, local inference, synthetic tests, and CI. Competition data and trained
 models are stored locally. [Target EDA](Prediction-Target.md) now covers the official
-training data. Model validation and leaderboard results are pending.
+training data. The [synthetic index study](Synthetic-Index-Weights.md#do-the-weights-improve-forecasts)
+compares CatBoost forecasts across four forward windows using local competition data.
 
 [Code repository](https://github.com/aexsalomao/optiver-trading-at-the-close)

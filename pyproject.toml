@@ -13,6 +13,9 @@ dependencies = [
 ]
 
 [dependency-groups]
+catboost = [
+    "catboost>=1.2.10",
+]
 dev = [
     "pytest>=9.2.0",
     "pytest-cov>=7.1.0",
@@ -44,6 +47,7 @@ target-version = "py312"
 select = ["E", "F", "I", "UP", "B", "SIM", "RUF"]
 
 [tool.pytest.ini_options]
+pythonpath = ["."]
 testpaths = ["tests"]
 addopts = "--cov=optiver --cov-report=term-missing --cov-fail-under=80"
 

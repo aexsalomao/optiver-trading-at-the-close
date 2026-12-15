@@ -1,6 +1,6 @@
 # Feature EDA (X) - Overview
 
-[Project overview](Home.md) · [Competition and data](Competition-and-Data.md)
+[Project overview](Home.md) · [Competition and data](Competition-and-Data.md) · [Feature EDA (X) - Deep Dive](Feature-EDA-DeepDive.md)
 
 First-pass profile of **13 raw inputs across 5,237,980 rows** in `train.csv`.
 The label and metadata fields excluded from this profile are `target`, `date_id`, `time_id`, `row_id`.

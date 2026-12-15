@@ -1,6 +1,6 @@
 # Prediction target: y
 
-[← Project overview](Home.md) · [Competition and data](Competition-and-Data.md)
+[← Project overview](Home.md) · [Competition and data](Competition-and-Data.md) · [Synthetic index weights](Synthetic-Index-Weights.md) · [Learning features from the target](Target-Informed-Feature-Engineering.md)
 
 **Predict each stock's next 60-second return minus the synthetic index's return, in basis points.**
 
@@ -9,7 +9,8 @@ subsequently happened. A prediction, written `y_hat`, is a model's guess.
 
 Read in order: [dataset rows](#what-a-row-represents) · [glossary](#glossary) ·
 [plots and pseudocode](#target-eda) ·
-[22 research questions](#22-quantitative-questions-about-the-target).
+[22 research questions](#22-quantitative-questions-about-the-target) ·
+[Target transforms and training weights](#target-transforms-and-training-weights).
 
 ## What a row represents
 
@@ -665,12 +666,114 @@ The final eligible start is second 480 because later WAP must be visible.
 
 <!-- TARGET_QUESTIONS_END -->
 
+## Target transforms and training weights
+
+**Mild stock–phase weighting gave the lowest MAE.** The $0.25$ exponent reduced MAE from **6.1337 to 6.1328 bps** across three of four windows. Its paired five-day block interval was **[+0.0004, +0.0015] bps** on these development dates. Recency weighting also gave small gains at 60- and 120-day half-lives. The best setting in each of the three target-transform studies finished behind direct-bps L1.
+
+All settings score the original 60-second index-relative target in **unweighted bps MAE**. The direct reference is the 64-tree LightGBM L1 model with the earlier joint feature set, 10-second signed imbalance revision, previous imbalance side and batch-relative WAP. It uses 250,000 sampled training labels from each preceding 120-day window. Every setting predicts the same **1,319,944** labeled rows over date IDs **330–359, 360–389, 390–419 and 420–449**. [Feature EDA benchmark](Feature-EDA-DeepDive.md#column-and-feature-interactions)
+
+Positive paired gains favor the candidate. Tables report pooled MAE against the direct reference and, where applicable, a matched control with the same added inputs or residual-stage training dates. Window counts use unrounded gains. Plot whiskers show 95% paired five-day block intervals against the direct reference, conditional on the fitted models. These are development comparisons across multiple settings.
+
+![Paired MAE gains by forward window and auction phase for all target and weight settings.](assets/target/learning/overview.png)
+
+[Interactive forward comparison](assets/target/learning/overview.html).
+
+### 1. Target-scale normalization
+
+Estimate $s_i$ from the training median of $|y|$ within stock and auction phase. Blend each group median with its pooled phase median using $n/(n+500)$, with phase and global fallbacks. Bound the resulting scale between one quarter and four times the global training median, with a 0.1 bps lower bound. Compare direct-bps L1 given $s_i$ as a feature with two models on $z_i=y_i/s_i$. Both undo the transform with $\hat y_i=s_i\hat z_i$.
+
+For the MAE-preserving fit, training row weights are proportional to $s_i$, since $s_i|z_i-\hat z_i|=|y_i-\hat y_i|$. With equal training weights on $z_i$, one bp of miss has greater influence in smaller-scale groups. Even the compensated model can learn a different function because the scale changes how leaf predictions map back to bps.
+
+| Setting | MAE (bps) | Gain vs direct (bps) | Gain vs matched (bps) | Windows ahead |
+| --- | ---: | ---: | ---: | ---: |
+| Direct bps + scale input | 6.1337 | −0.0001 | — | 2/4 |
+| Scale-normalized, MAE-preserving | 6.1360 | −0.0023 | −0.0023 | 0/4 |
+| Scale-normalized, equal weights | 6.1344 | −0.0007 | −0.0006 | 1/4 |
+
+Adding scale as an input was effectively flat. The MAE-preserving transform raised overall MAE by **0.0023 bps**. On the **51,107** rows with $|y|>20$ bps it reduced MAE by **0.0859 bps**, while raising MAE by **0.0059 bps** on all other rows. Equal weights on the normalized target gave a smaller overall penalty of **0.0007 bps**. The tail improvement was too concentrated to carry the pooled score.
+
+![Target-scale normalization. Paired MAE gains against the direct reference and any matched controls.](assets/target/learning/scale.png)
+
+[Interactive plot](assets/target/learning/scale.html).
+
+### 2. Direction alignment
+
+Let $a_i\in\{-1,+1\}$ be the sign of the 10-second imbalance revision, with $+1$ for zero or unavailable values. Fit $z_i=a_i y_i$ and undo with $\hat y_i=a_i\hat z_i$. The loss remains $|z_i-\hat z_i|=|y_i-\hat y_i|$. The side-aligned inputs reorder bid and ask depth into same-side and opposite-side depth and multiply pressure, WAP change, signed share and revision by $a_i$. Raw inputs remain available.
+
+Compare a target-only flip and a fit with both target and inputs aligned. Each joint fit has a direct-bps control with the same aligned inputs. As a sensitivity check, repeat the joint comparison using the current imbalance flag as the axis.
+
+| Setting | MAE (bps) | Gain vs direct (bps) | Gain vs matched (bps) | Windows ahead |
+| --- | ---: | ---: | ---: | ---: |
+| Direct bps + revision-aligned inputs | 6.1340 | −0.0003 | — | 2/4 |
+| Revision-aligned target only | 6.1502 | −0.0165 | — | 0/4 |
+| Revision-aligned target and inputs | 6.1438 | −0.0101 | −0.0098 | 0/4 |
+| Direct bps + flag-aligned inputs | 6.1341 | −0.0004 | — | 1/4 |
+| Flag-aligned target and inputs | 6.1364 | −0.0027 | −0.0023 | 0/4 |
+
+Revision alignment alone raised MAE by **0.0165 bps**. Matching the feature orientation reduced that penalty to **0.0101 bps** against the direct reference. The current flag was less costly as an axis, but flipping the target still raised MAE by **0.0023 bps** against its feature-matched control. Every target flip lost ground across all four windows.
+
+![Direction alignment. Paired MAE gains against the direct reference and any matched controls.](assets/target/learning/alignment.png)
+
+[Interactive plot](assets/target/learning/alignment.html).
+
+### 3. Forward-fitted residual learning
+
+Use the first 30 days of each outer training window as warm-up. Forecast each of the following three 30-day blocks with a first-stage model fit on earlier sampled rows in that same outer window. Fit the second model on $y_i-b_i$ for those last 90 days, where $b_i$ is the forward first-stage prediction. At evaluation, refit the first stage on the full outer training sample and add the second-stage prediction back in bps.
+
+Compare **16 + 48** and **32 + 32** trees. Both have the same 64-tree inference budget as direct L1. A separate 64-tree direct fit uses the same post-warm-up training rows as the residual stage. The earlier inner training histories are shorter than the full first-stage refit, so residual learning also has to tolerate changes in first-stage forecast quality.
+
+| Setting | MAE (bps) | Gain vs direct (bps) | Gain vs matched (bps) | Windows ahead |
+| --- | ---: | ---: | ---: | ---: |
+| Direct bps, same 90-day subset | 6.1363 | −0.0026 | — | 0/4 |
+| 16 + 48 trees | 6.1376 | −0.0039 | −0.0013 | 0/4 |
+| 32 + 32 trees | 6.1363 | −0.0026 | 0.0000 | 0/4 |
+
+The second stage used approximately **187,000–188,000** rows per window. The **32 + 32** split was effectively tied with direct L1 on those same rows and lost **0.0026 bps** against the full-sample reference. The **16 + 48** split raised MAE by another **0.0013 bps** against the same-row control. Much of the difference between the full reference and the 32 + 32 split also appears when fitting a direct model on the reduced sample.
+
+![Forward-fitted residual learning. Paired MAE gains against the direct reference and any matched controls.](assets/target/learning/residual.png)
+
+[Interactive plot](assets/target/learning/residual.html).
+
+### 4. Recency weighting
+
+Fit the direct-bps target with weights $w_i=2^{-(d_{\mathrm{last}}-d_i)/h}$. Compare 30-, 60- and 120-trading-day half-lives against uniform weighting. The sample and features stay fixed. Each fit renormalizes its training weights to mean one.
+
+| Setting | MAE (bps) | Gain vs direct (bps) | Windows ahead | Effective fraction |
+| --- | ---: | ---: | ---: | ---: |
+| Recency half-life 30d | 6.1360 | −0.0023 | 0/4 | 63.7% |
+| Recency half-life 60d | 6.1332 | +0.0005 | 3/4 | 86.6% |
+| Recency half-life 120d | 6.1332 | +0.0004 | 4/4 | 96.2% |
+
+The **60-day** half-life gave the best pooled gain (**+0.0005 bps**, three windows). The **120-day** setting was close (**+0.0004 bps**, four windows) and retained a larger effective fraction. Much of the improvement came from second 300 onward, and both pooled intervals include zero. The 30-day half-life lost **0.0023 bps** overall and worsened every window.
+
+![Recency weighting. Paired MAE gains against the direct reference and any matched controls.](assets/target/learning/recency.png)
+
+[Interactive plot](assets/target/learning/recency.html).
+
+### 5. Stock–phase weighting
+
+Let $n_g$ be the number of sampled training rows in stock–phase group $g$. Compare $w_i\propto n_{g(i)}^{-\alpha}$ for $\alpha=0.25$ and $0.50$. Scale weights to mean one, clip to $[0.5,2]$ and renormalize. Report weight concentration using the Kish effective fraction $(\sum_i w_i)^2/(n\sum_i w_i^2)$. This measures weight imbalance across rows.
+
+| Setting | MAE (bps) | Gain vs direct (bps) | Windows ahead | Effective fraction |
+| --- | ---: | ---: | ---: | ---: |
+| Stock-phase balance, exponent 0.25 | 6.1328 | +0.0009 | 3/4 | 98.1% |
+| Stock-phase balance, exponent 0.50 | 6.1343 | −0.0006 | 1/4 | 92.0% |
+
+The **0.25** exponent retained **98.1%** of the uniform-weight effective fraction and improved pooled MAE by **0.0009 bps**. The gain was **0.0017 bps** from second 300 versus **0.0002 bps** earlier. It also gained **0.0073 bps** on the **119,995** forecasts that straddle the indicative-price release. The stronger 0.50 exponent worsened pooled MAE by **0.0006 bps**. The better-performing adjustment was mild and the latest window was slightly worse.
+
+![Stock-phase weighting. Paired MAE gains against the direct reference and any matched controls.](assets/target/learning/balance.png)
+
+[Interactive plot](assets/target/learning/balance.html).
+
 ## Reproduce
 
 ```powershell
 uv run --group eda python analysis/target_eda.py --data data/raw/train.csv
 uv run --locked --group eda python -m analysis.target_questions --data data/raw/train.csv
+uv run --locked --group eda python -m analysis.target_learning --plots docs/wiki/assets/target/learning
 ```
+
+The [target-learning runner](../../analysis/target_learning.py) writes daily losses, weight summaries, and paired results to `artifacts/target_learning.json`. Use `--plot-only` with `--plots` to redraw the figures from that report.
 
 Polars for analysis; Plotly `graph_objects` for figures. Only aggregate plots and
 statistics are tracked. Raw data stays in ignored `data/raw/`.
