@@ -80,7 +80,10 @@ def sequences(frame: pl.DataFrame) -> pl.DataFrame:
     )
     for name, out in ((SIDE, "run"), ("flow_sign", "flow_run")):
         same = C("adjacent") & (C(name) == C(name).shift(1).over(group)).fill_null(False)
-        frame = frame.with_columns((~same).cum_sum().over(group).alias("segment"))
+        # Materialize the shift first. Kaggle's Polars rejects nested windows.
+        frame = frame.with_columns((~same).alias("_new_run")).with_columns(
+            C("_new_run").cum_sum().over(group).alias("segment")
+        )
         frame = frame.with_columns(C(name).cum_count().over(*group, "segment").alias(out))
     return frame.select(*KEYS, "run", "flow_run")
 
@@ -119,6 +122,18 @@ def interval(value: pl.Expr, edges: list[float]) -> pl.Expr:
 
 
 def rules(train: pl.DataFrame) -> dict[str, pl.Expr]:
+    return rule_expressions(thresholds(train))
+
+
+def thresholds(train: pl.DataFrame):
+    return {
+        **{(name, 3): bin_edges(train[name], 3) for name in ("typical_depth", "typical_wap_noise")},
+        **{("book_pressure", k): bin_edges(train["book_pressure"], k) for k in (3, 5, 10)},
+        ("book_pressure", 0): bin_edges(train["book_pressure"], 5, width=True),
+    }
+
+
+def rule_expressions(cuts) -> dict[str, pl.Expr]:
     side = signed(C(SIDE))
     q = C("book_pressure")
     clock = C(TIME)
@@ -137,8 +152,8 @@ def rules(train: pl.DataFrame) -> dict[str, pl.Expr]:
         "near_touch": touch("near_price"),
         "indicative_pair": pair(signed(near - C("wap")), signed(far - near)),
         "stock_style": pair(
-            interval(C("typical_depth"), bin_edges(train["typical_depth"], 3)),
-            interval(C("typical_wap_noise"), bin_edges(train["typical_wap_noise"], 3)),
+            interval(C("typical_depth"), cuts["typical_depth", 3]),
+            interval(C("typical_wap_noise"), cuts["typical_wap_noise", 3]),
         ),
         "breadth_flow": pair(signed(C("batch_breadth"), 0.1), r),
         "flow_age": pair(r, interval(C("flow_run"), [1, 3])),
@@ -165,8 +180,8 @@ def rules(train: pl.DataFrame) -> dict[str, pl.Expr]:
             C("matched_relative"), np.log(factor)
         )
     for count in (3, 5, 10):
-        expressions[f"pressure_q{count}"] = interval(q, bin_edges(train["book_pressure"], count))
-    expressions["pressure_w5"] = interval(q, bin_edges(train["book_pressure"], 5, width=True))
+        expressions[f"pressure_q{count}"] = interval(q, cuts["book_pressure", count])
+    expressions["pressure_w5"] = interval(q, cuts["book_pressure", 0])
     return expressions
 
 

@@ -39,9 +39,9 @@ def oof(start: int) -> pl.DataFrame:
     )
 
 
-def sample(start: int) -> pl.DataFrame:
+def sample(start: int, *, folder=OUT) -> pl.DataFrame:
     saved = pl.read_parquet(
-        fold_path(OUT, start), columns=[*KEYS, "train_weight", "target", "split", "index_weight"]
+        fold_path(folder, start), columns=[*KEYS, "train_weight", "target", "split", "index_weight"]
     )
     data = saved.join(
         oof(start).select(*KEYS, "baseline", "target"),

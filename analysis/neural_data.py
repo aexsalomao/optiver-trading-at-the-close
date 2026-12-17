@@ -40,16 +40,16 @@ def category(name: str) -> bool:
     return name == "stock_id" or name in STATES or "_C_" in name or name.startswith("bin_")
 
 
-def matrix(start: int) -> pl.DataFrame:
-    base = pl.read_parquet(fold_path(OUT, start))
+def matrix(start: int, *, workspace=None) -> pl.DataFrame:
+    base = pl.read_parquet(fold_path(workspace or OUT, start))
     keys = base.select(KEYS)
-    order = sample(start)
+    order = sample(start, folder=workspace or OUT)
     if not order.select(KEYS).equals(keys):
         raise ValueError("The forecast sample and the wide fold disagree")
-    extra = pl.read_parquet(ROOT / f"extras_{start}.parquet")
+    extra = pl.read_parquet((workspace or ROOT) / f"extras_{start}.parquet")
     if not extra.select(KEYS).equals(keys):
         raise ValueError("Unaligned column transforms")
-    path = STORE / str(start)
+    path = (workspace or STORE) / str(start)
     recipes = json.loads((path / "recipes.json").read_text("utf8"))
     blocks = [pl.read_parquet(path / f"block_{i:02}.parquet") for i in range(1, 26)]
     idx = pl.concat(blocks, how="horizontal")
@@ -100,7 +100,7 @@ def matrix(start: int) -> pl.DataFrame:
     )
     PUBLIC.mkdir(parents=True, exist_ok=True)
     manifest = PUBLIC / "inputs.csv"
-    if start == FOLDS[0]:
+    if start == FOLDS[0] and workspace is None:
         report.write_csv(manifest)
     elif not pl.read_csv(manifest).equals(report):
         raise ValueError("Features changed across windows")

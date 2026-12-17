@@ -222,7 +222,12 @@ def fold_path(folder: Path, start: int) -> Path:
 
 
 def prepare_fold(
-    archive: Path, start: int, history_days: int = TRAIN_DAYS, *, all_validation: bool = False
+    archive: Path,
+    start: int,
+    history_days: int = TRAIN_DAYS,
+    *,
+    all_validation: bool = False,
+    train_rows: int | None = TRAIN_ROWS,
 ) -> tuple[pl.DataFrame, dict[str, int | float]]:
     complete = (
         pl.scan_parquet(archive)
@@ -231,7 +236,11 @@ def prepare_fold(
     )
     history = complete.filter(pl.col("date_id") < start)
     labeled = history.filter(pl.col("target").is_not_null()).sort("date_id", TIME, "stock_id")
-    sample = labeled.sample(min(TRAIN_ROWS, labeled.height), seed=SEED + start)
+    sample = (
+        labeled
+        if train_rows is None
+        else labeled.sample(min(train_rows, labeled.height), seed=SEED + start)
+    )
     test = complete.filter(pl.col("date_id") >= start)
     if not all_validation:
         test = test.filter(pl.col("target").is_not_null())

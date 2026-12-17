@@ -2,6 +2,7 @@
 
 import argparse
 import json
+from pathlib import Path
 from time import perf_counter
 
 import numpy as np
@@ -109,7 +110,7 @@ class Panel:
         ).to(DEVICE)
 
 
-def fit(panel: Panel, kind: str, variant: str, seed: int) -> None:
+def fit(panel: Panel, kind: str, variant: str, seed: int, *, export: Path | None = None) -> None:
     path = ROOT / str(panel.start)
     label = f"{kind}_{variant}_{seed}"
     torch.manual_seed(seed)
@@ -141,6 +142,9 @@ def fit(panel: Panel, kind: str, variant: str, seed: int) -> None:
     torch.cuda.synchronize()
     elapsed = perf_counter() - start
     net.eval()
+    if export is not None:
+        torch.save(net.cpu().state_dict(), export)
+        net.to(DEVICE)
     then = perf_counter()
     with torch.no_grad(), torch.autocast("cuda", dtype=torch.bfloat16):
         prediction = torch.cat([net(panel, *batch) for batch in panel.valid]).cpu().numpy()

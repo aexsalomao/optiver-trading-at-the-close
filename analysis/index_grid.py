@@ -165,9 +165,9 @@ def positions(frame: pl.DataFrame, start: int) -> NDArray[np.int64]:
 
 
 class Grid:
-    def __init__(self, start: int):
+    def __init__(self, start: int, *, workspace=None):
         self.start = start
-        self.path = STORE / str(start)
+        self.path = (STORE if workspace is None else workspace) / str(start)
         self.path.mkdir(parents=True, exist_ok=True)
         raw = (
             pl.scan_parquet(DATA / "snapshots.parquet")
@@ -198,12 +198,13 @@ class Grid:
             return data
 
         sample = pl.read_parquet(
-            fold_path(OUT, start), columns=[*KEYS, "train_weight", "target", "split"]
+            fold_path(OUT if workspace is None else workspace, start),
+            columns=[*KEYS, "train_weight", "target", "split"],
         )
         self.idx = positions(sample, start)
         self.n = int((sample["split"] == "train").sum())
         if (
-            self.n != 250000
+            self.n <= 0
             or (self.idx[: self.n] >= HISTORY * STOCKS).any()
             or (self.idx[self.n :] < HISTORY * STOCKS).any()
         ):
@@ -235,8 +236,15 @@ class Grid:
         self.gap = 10000 * (divide(self.ref, self.wap) - 1)
         typical = np.nanmedian(self.depth[:HISTORY].reshape(-1, TICKS, STOCKS), axis=0)
         self.depth_ratio = divide(self.depth, np.tile(typical, (TRAIN_DAYS + TEST_DAYS, 1)))
+        self.depth_median = np.nanmedian(self.depth[:HISTORY], axis=0)
+        self.stress_cap = np.nanquantile(divide(self.spread, self.depth_ratio)[:HISTORY], 0.99)
+        self.tail_limits = {
+            p: np.nanquantile(self.r60[:HISTORY], [p, 1 - p]) for p in (0.01, 0.05, 0.1)
+        }
         self.variants: dict[str, dict[str, list[str]]] = {}
         self.blocks: dict[str, pl.Series] = {}
+
+    bins = staticmethod(bins)
 
     def add(
         self, number: int, recipe: str, numeric: dict[str, A], categories: dict[str, A]

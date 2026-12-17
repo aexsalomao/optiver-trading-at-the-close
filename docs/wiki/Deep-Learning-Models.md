@@ -1,10 +1,35 @@
 # Five deep learning models for the Optiver closing auction
 
-[Home](Home.md) · [Feature deep dive](Feature-EDA-DeepDive.md) · [Target studies](Target-Informed-Feature-Engineering.md) · [Ensembles](#does-blending-help) · [Ablations](#architecture-ablations) · [Protocol and code](#how-the-experiment-worked)
+[Home](Home.md) · [25 configurations](Neural-Configuration-Study.md) · [Learnings](Neural-Configuration-Study.md#learnings-and-recommendations) · [Original ensembles](#does-blending-help) · [Ablations](#architecture-ablations) · [Feature deep dive](Feature-EDA-DeepDive.md) · [Target studies](Target-Informed-Feature-Engineering.md) · [Protocol and code](#how-the-experiment-worked)
 
-**6.110462 bps is the local validation MAE.** We pooled 1,319,944 labeled rows from four forward windows on days 330–449 of `train.csv`. Each model trained on earlier dates. We made no Kaggle submission, so the blend's score on the hidden leaderboard data is unknown.
+## Current recommendation
 
-**Keep CatBoost and test a 75/25 blend on fresh dates.** None of the five networks beat the 1,384-input CatBoost on its own in any window. The best blend gave 75% to that CatBoost and 25% to a causal temporal convolutional network (TCN) trained without CatBoost-derived features. This reduced centered mean absolute error (MAE) by **0.068%** from the full CatBoost baseline of **6.114594 bps**.
+**Keep 75% CatBoost and 25% causal temporal convolutional network (TCN). Train the TCN on every eligible row in the preceding 120 days.** Use the 1,252 inputs without CatBoost forecasts, average three seeds and center the blend on the visible basket. The reference configuration, **A5**, uses 15 updates of history and five epochs. It nearly tied a more complex selection rule over four windows and did better on the next 30 days.
+
+| Local mean absolute error in basis points | Days 330–449 | Days 450–479 |
+| --- | ---: | ---: |
+| CatBoost alone, 1,384 inputs | 6.114594 | 5.838290 |
+| Original blend, 250,000 TCN training labels | 6.110462 | 5.835927 |
+| Updated blend, settings chosen from earlier windows | 6.103327 | 5.830233 |
+| **Updated blend, fixed A5** | **6.103314** | **5.828436** |
+
+The updated A5 blend beat the original on **118 of 120 dates** and **29 of the next 30**. The tree forecast stayed fixed. The new TCN saw about 1.32 million labels per fit, used smaller batches of snapshots and applied weight decay differently. This comparison measures those changes together. We revisited the earlier dates after seeing the later results, so treat this as a retrospective comparison. **Only the original blend has a Kaggle score.**
+
+![Daily reductions in MAE for the updated A5 blend against the original blend, with a breakdown by auction time.](assets/neural/tuning/replay.png)
+
+[Interactive daily results](assets/neural/tuning/replay.html) · [Matched comparison and controls](Neural-Configuration-Study.md#rechecking-the-original-ensemble) · [All five models and 25 configurations](Neural-Configuration-Study.md)
+
+### What we learned
+
+- **Choose the checkpoint for its intended use.** An early checkpoint beat the last epoch in 97 of 100 standalone fits. In the three-seed TCN replay, the fifth epoch gave a better blend than the second or fourth in every window. [Standalone and ensemble comparison](Neural-Configuration-Study.md#which-checkpoint-belongs-in-the-blend)
+- **Check the last six updates separately.** From seconds 490 to 540 the original blend lost 0.001995 bps to full CatBoost. The updated A5 blend gained 0.007457 bps on the same rows. The deeper TCN did better still in that segment. Its advantage did not carry across the whole auction.
+- **Keep the simple tree as a control.** On days 420–449, A5 scored 5.584499 versus 5.584966 for the 101-input CatBoost. The gap is small enough to be explained by variation across dates.
+
+## Original 250,000-label study and submission
+
+**The 75/25 blend scored 6.110462 MAE in local validation and 5.5082 on Kaggle’s private test.** The local score pools 1,319,944 labeled rows from four forward windows on days 330–449 of `train.csv`. Each model trained on earlier dates. The [follow-up experiment](Kaggle-Inference.md#which-score-is-which) froze the models for days 450–479 and the late submission. The evaluation periods differ, so the gap between scores does not measure model improvement.
+
+**The 75/25 blend beat full CatBoost on all four study windows and on the next 30-day block.** None of the five networks beat the 1,384-input CatBoost on its own in any window. The best blend gave 75% to that CatBoost and 25% to a causal temporal convolutional network (TCN) trained without CatBoost-derived features. This reduced centered mean absolute error (MAE) by **0.068%** from the full CatBoost baseline of **6.114594 bps**.
 
 The 25% share was the best of a grid inspected after scoring. A rule using only completed windows to select the share scored **6.110579**. Both beat full CatBoost in all four windows. Keep the original 101-input CatBoost as a control because it beat both blends on days 420–449.
 
@@ -153,7 +178,7 @@ Values are MAE reductions in bps relative to full CatBoost. The first six rows u
 
 <!-- end neural slices -->
 
-The full-input half blends gained on large moves while losing on ordinary observations. The 25% independent TCN improved both groups, including **0.003092 bps on ordinary rows**. It still cost 0.001995 bps after second 480. For the next test, freeze the 75/25 blend and compare it with full CatBoost and the 101-input control on untouched dates. Report the last six updates separately. Avoid changing weights based on realized target magnitude.
+The full-input half blends gained on large moves while losing on ordinary observations. The original 25% independent TCN improved both groups, including **0.003092 bps on ordinary rows**. It cost 0.001995 bps after second 480. The [updated training study](Neural-Configuration-Study.md#where-did-the-gains-come-from) revisits those six updates. Realized target magnitude is unavailable when choosing a forecast.
 
 ## Architecture ablations
 

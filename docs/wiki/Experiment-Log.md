@@ -2,6 +2,24 @@
 
 [← Project overview](Home.md)
 
+## Five configurations per neural architecture · 2026-12-17
+
+| Question | Finding |
+| --- | --- |
+| How much history? | All 1.315–1.320 million eligible training labels per 120-day window. We checked 181 fits and 465 saved forecasts against the CSV, covering 100 screening fits, 60 later fits and 21 TCN replay fits. |
+| How long to train? | An earlier checkpoint beat the final epoch in 97 of 100 fits. Choosing the stopping epoch alone beat the broader search for all five standalone networks in forward validation. |
+| What helped the blend? | With 1,252 fields, three seeds and the same tree, the updated A5 TCN blend scored **6.103314** on days 330–449 and **5.828436** on days 450–479. It beat the original on 118 of 120 and 29 of 30 dates. The earlier windows were replayed after inspecting the later period. |
+| Decision | Keep A5 at 25% and score future candidates by blend MAE. D4 merits a separate test for the last six updates. [Findings, plots and verification](Neural-Configuration-Study.md#rechecking-the-original-ensemble). No new submission. |
+
+## Optiver late submission · 2026-12-15
+
+| Field | Result |
+| --- | --- |
+| Submission | Notebook version 9, Kaggle reference 59939822. The 75% full CatBoost and 25% independent TCN blend scored **5.5082 private MAE**. |
+| Historical comparison | About 2,102nd among 3,225 final scores. One tie at the displayed precision. |
+| Forward check | The same frozen models scored 5.835927 on days 450–479. Full CatBoost scored 5.838290 on those dates. Only the ensemble received a hidden score. |
+| Reproduction | [Model inputs, inference and replay checks](Kaggle-Inference.md#which-score-is-which) |
+
 ## Neural models and CatBoost ensembles · 2026-12-15
 
 | Field | Result |

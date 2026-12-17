@@ -12,6 +12,7 @@ GitHub Projects for the roadmap.
 - [Synthetic index weights](Synthetic-Index-Weights.md)
   - [25 feature studies and ablations](Synthetic-Index-Catalog.md)
 - [Five deep learning models and CatBoost ensembles](Deep-Learning-Models.md)
+  - [Tuning 25 configurations on complete 120-day windows](Neural-Configuration-Study.md)
 - [Validation and Baselines](Validation-and-Baselines.md)
 - [Kaggle Inference](Kaggle-Inference.md)
 - [Experiment Log](Experiment-Log.md)
@@ -27,6 +28,9 @@ training data. The [synthetic index study](Synthetic-Index-Weights.md#do-the-wei
 compares CatBoost forecasts across four forward windows using local competition data.
 On those same windows, [adding a 25% temporal convolutional network forecast](Deep-Learning-Models.md#the-leading-blend-by-window)
 reduced the full CatBoost model's pooled local validation MAE from 6.114594 to 6.110462 bps.
-The original 101-input tree still won the last window. The blend needs fresh validation.
+The [three-seed TCN replay](Neural-Configuration-Study.md#rechecking-the-original-ensemble)
+used all eligible labels in each 120-day history and reduced the blend's local MAE to
+**6.103314**. It narrowly beat the 101-input tree in the last window. The replay reused
+previously examined dates. Only the original blend has a [Kaggle result](Kaggle-Inference.md#which-score-is-which).
 
 [Code repository](https://github.com/aexsalomao/optiver-trading-at-the-close)

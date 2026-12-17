@@ -255,9 +255,9 @@ def profiles(a: Panel) -> None:
         a.add(25, v, bias=bias, slope=slope, adjustment=bias + slope * a.p[cur])
 
 
-def live(a: Panel) -> A:
-    p = a.p[HISTORY:]
-    price = a.wap[HISTORY:]
+def live(a, begin: int = HISTORY) -> A:
+    p = a.p[begin:]
+    price = a.wap[begin:]
     r = ret(price, 6)
     z = r - mean(r, a.w)
     eq = r - mean(r, a.equal)
@@ -265,7 +265,7 @@ def live(a: Panel) -> A:
         old = lag(z, k)
         a.add(9, v, last=z, previous=old, change=z - old, average=(z + old) / 2)
     a.add(9, "equal", last=eq, previous=lag(eq, 6))
-    for v, x in (("main", a.u[HISTORY:]), ("alt", a.q[HISTORY:])):
+    for v, x in (("main", a.u[begin:]), ("alt", a.q[begin:])):
         a.add(
             10,
             v,
@@ -304,11 +304,11 @@ def live(a: Panel) -> A:
         0,
         "base",
         prediction=p,
-        time=a.clock[HISTORY:],
-        auction=a.u[HISTORY:],
-        book=a.q[HISTORY:],
-        ref=a.g[HISTORY:],
-        ret=a.r[HISTORY:],
+        time=a.clock[begin:],
+        auction=a.u[begin:],
+        book=a.q[begin:],
+        ref=a.g[begin:],
+        ret=a.r[begin:],
     )
     return error
 

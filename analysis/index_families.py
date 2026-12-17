@@ -3,9 +3,7 @@
 import numpy as np
 
 from analysis.index_grid import (
-    HISTORY,
     Grid,
-    bins,
     change,
     divide,
     grouped,
@@ -31,7 +29,7 @@ def foundations(g: Grid) -> None:
     w, q, u, d = g.w, g.q, g.u, g.depth_ratio
     tier = np.searchsorted(np.unique(w), w).astype(float) + 1
     size = 1.0 + (w >= 0.02) + (w >= 0.04)
-    depth = bins(d)
+    depth = g.bins(d)
     g.add(
         1,
         "main",
@@ -63,11 +61,11 @@ def foundations(g: Grid) -> None:
                 skew=mean(divide(q - m, s) ** 3, a),
                 rank=midrank,
             ),
-            dict(quintile=pct, dispersion=bins(s), direction=sign(m)),
+            dict(quintile=pct, dispersion=g.bins(s), direction=sign(m)),
         )
         if tag == "main":
             g.add(
-                2, "moments", dict(center=m, scale=s), dict(dispersion=bins(s), direction=sign(m))
+                2, "moments", dict(center=m, scale=s), dict(dispersion=g.bins(s), direction=sign(m))
             )
             eq = mean(q, g.equal)
             g.add(2, "contrast", dict(diff=m - eq), dict(agreement=pair(sign(m), sign(eq))))
@@ -85,7 +83,7 @@ def foundations(g: Grid) -> None:
     med = quantiles(x, w, 0.5)[0]
     robust = divide(x - med, quantiles(abs(x - med), w, 0.5)[0])
     g.add(3, "robust", dict(z=robust), dict(extreme=state(robust, -1.5, 1.5)))
-    g.add(3, "local", dict(gap=x), dict(side=sign(x), bucket=bins(x)))
+    g.add(3, "local", dict(gap=x), dict(side=sign(x), bucket=g.bins(x)))
     g.add(3, "center", dict(gap=x, center=mean(x, w)), dict(side=sign(x), market=sign(mean(x, w))))
     g.flush(3)
     for tag, a in (("main", w), ("equal", g.equal), ("inclusive", w)):
@@ -98,12 +96,12 @@ def foundations(g: Grid) -> None:
             dict(peer=center, residual=u - center, contribution=contribution, share=v),
             dict(
                 agreement=pair(sign(u), sign(center)),
-                outlier=bins(u - center, 0.05),
+                outlier=g.bins(u - center, 0.05),
                 dominant=np.where(np.isfinite(v), 1.0 + (v > 0.05), 0),
             ),
         )
     g.flush(4)
-    typical = np.nanmedian(g.depth[:HISTORY], axis=0)
+    typical = g.depth_median
     liquidity = np.searchsorted(np.quantile(typical, np.arange(1, 7) / 7), typical)
     for tag, groups, a in (
         ("main", tier[0], w),
@@ -177,9 +175,9 @@ def prices(g: Grid) -> None:
             8,
             tag,
             dict(pressure=x, market=m, residual=x - m, conflict=x * m),
-            dict(agreement=pair(sign(x), sign(m)), tail=bins(x, 0.05)),
+            dict(agreement=pair(sign(x), sign(m)), tail=g.bins(x, 0.05)),
         )
-    g.add(8, "local", dict(pressure=u), dict(side=sign(u), tail=bins(u, 0.05)))
+    g.add(8, "local", dict(pressure=u), dict(side=sign(u), tail=g.bins(u, 0.05)))
     g.flush(8)
     for tag, a, k in (("main", w, 1), ("equal", g.equal, 1), ("t30", w, 3), ("t60", w, 6)):
         growth = change(np.log1p(g.h), k)
@@ -208,7 +206,7 @@ def prices(g: Grid) -> None:
             ),
             dict(
                 event=resolution,
-                growth=bins(growth),
+                growth=g.bins(growth),
                 agreement=pair(sign(revision), sign(mean(revision, a))),
             ),
         )
@@ -234,7 +232,7 @@ def prices(g: Grid) -> None:
 def liquidity(g: Grid) -> None:
     w, d, u = g.w, g.depth_ratio, g.u
     stress = divide(g.spread, d)
-    cap = np.nanquantile(stress[:HISTORY], 0.99)
+    cap = g.stress_cap
     for tag, a, k in (("main", w, 1), ("equal", g.equal, 1), ("t60", w, 6), ("uncapped", w, 1)):
         x = stress if tag == "uncapped" else np.minimum(stress, cap)
         shock = change(x, k)
@@ -249,7 +247,8 @@ def liquidity(g: Grid) -> None:
                 shock=shock - mean(shock, a),
             ),
             dict(
-                state=pair(bins(g.spread), bins(d)), stress=pair(bins(shock), bins(mean(shock, a)))
+                state=pair(g.bins(g.spread), g.bins(d)),
+                stress=pair(g.bins(shock), g.bins(mean(shock, a))),
             ),
         )
     g.flush(11)
@@ -268,9 +267,9 @@ def liquidity(g: Grid) -> None:
                 depth=divide(g.r, lag(d)),
             ),
             dict(
-                sensitivity=bins(slope),
+                sensitivity=g.bins(slope),
                 response=pair(sign(p), sign(g.r)),
-                absorption=pair(bins(abs(p)), bins(abs(g.r))),
+                absorption=pair(g.bins(abs(p)), g.bins(abs(g.r))),
             ),
         )
     g.add(12, "simple", dict(response=lag(u) * g.r), dict(direction=pair(sign(lag(u)), sign(g.r))))
@@ -317,7 +316,7 @@ def agreement(g: Grid) -> None:
             tag,
             dict(contribution=c, top=top, hhi=hhi, heavy=heavy, rest=rest),
             dict(
-                top=bins(top),
+                top=g.bins(top),
                 dominance=state(v, 0.01, 0.05),
                 divergence=np.where(np.isfinite(top), pair(sign(heavy), sign(rest)), 0),
             ),
@@ -339,7 +338,7 @@ def agreement(g: Grid) -> None:
                 relative=divide(local, market),
                 corr=corr,
             ),
-            dict(vol=pair(bins(market), bins(disp)), correlation=bins(corr)),
+            dict(vol=pair(g.bins(market), g.bins(disp)), correlation=g.bins(corr)),
         )
     g.flush(15)
 
@@ -408,7 +407,7 @@ def dynamics(g: Grid) -> None:
     ):
         r = g.r60
         low, high = quantiles(r, a, p, 1 - p)
-        left, right = np.nanquantile(r[:HISTORY], [p, 1 - p])
+        left, right = g.tail_limits[p]
         upside = mean(positive(r - right), a)
         downside = mean(positive(left - r), a)
         x = r - mean(r, a)
@@ -425,7 +424,7 @@ def dynamics(g: Grid) -> None:
                 distance=np.maximum(low - r, r - high),
             ),
             dict(
-                dominance=sign(asym), extreme=pair(state(r, left, right), bins(upside + downside))
+                dominance=sign(asym), extreme=pair(state(r, left, right), g.bins(upside + downside))
             ),
         )
     g.flush(18)

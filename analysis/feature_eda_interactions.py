@@ -403,6 +403,10 @@ def historical_reference(history: pl.DataFrame, keys: tuple[str, ...]) -> pl.Dat
 
 
 def historical_features(history: pl.DataFrame, context: pl.DataFrame) -> pl.DataFrame:
+    return apply_historical(context, *historical_fit(history))
+
+
+def historical_fit(history: pl.DataFrame) -> tuple[pl.DataFrame, pl.DataFrame]:
     phase = ("auction_phase",)
     stock_clock = ("stock_id", *phase)
     columns = (*HIST_COMPONENTS, *(f"decile_{i}" for i in range(1, 10)))
@@ -410,6 +414,15 @@ def historical_features(history: pl.DataFrame, context: pl.DataFrame) -> pl.Data
     fallback = historical_reference(history, phase).select(
         *phase, *(pl.col(name).alias(f"{name}_pooled") for name in columns)
     )
+    return reference, fallback
+
+
+def apply_historical(
+    context: pl.DataFrame, reference: pl.DataFrame, fallback: pl.DataFrame
+) -> pl.DataFrame:
+    phase = ("auction_phase",)
+    stock_clock = ("stock_id", *phase)
+    columns = (*HIST_COMPONENTS, *(f"decile_{i}" for i in range(1, 10)))
     shaped = (
         context.join(
             reference.select(*stock_clock, *columns), on=stock_clock, how="left", validate="m:1"
@@ -459,6 +472,12 @@ def historical_features(history: pl.DataFrame, context: pl.DataFrame) -> pl.Data
 
 
 def conditional_features(history: pl.DataFrame, context: pl.DataFrame, start: int) -> pl.DataFrame:
+    center_model, scale_model = conditional_fit(history, start)
+    here = context.select(CONDITIONAL_INPUTS).to_numpy()
+    return apply_conditional(context, center_model.predict(here), scale_model.predict(here))
+
+
+def conditional_fit(history: pl.DataFrame, start: int):
     usable = history.select(*KEYS, *CONDITIONAL_INPUTS, REV).drop_nulls(REV).sort(KEYS)
     training = usable.sample(min(TRAIN_ROWS, usable.height), seed=SEED + start)
     x = training.select(CONDITIONAL_INPUTS).to_numpy()
@@ -468,9 +487,13 @@ def conditional_features(history: pl.DataFrame, context: pl.DataFrame, start: in
     center_model.fit(x, y)
     residual = y - center_model.predict(x)
     scale_model.fit(x, np.log(np.abs(residual) + SHARE_FLOOR))
-    here = context.select(CONDITIONAL_INPUTS).to_numpy()
-    center = center_model.predict(here)
-    scale = np.clip(np.exp(scale_model.predict(here)), SHARE_FLOOR, 2.0)
+    return center_model, scale_model
+
+
+def apply_conditional(
+    context: pl.DataFrame, center: np.ndarray, log_scale: np.ndarray
+) -> pl.DataFrame:
+    scale = np.clip(np.exp(log_scale), SHARE_FLOOR, 2.0)
     return context.with_columns(
         pl.Series("conditional_center", center),
         pl.Series("conditional_scale", scale),
@@ -483,6 +506,10 @@ def conditional_features(history: pl.DataFrame, context: pl.DataFrame, start: in
 
 
 def factor_features(history: pl.DataFrame, context: pl.DataFrame) -> pl.DataFrame:
+    return apply_factors(context, factor_fit(history))
+
+
+def factor_fit(history: pl.DataFrame) -> pl.DataFrame:
     f_wap, f_auction, y = map(pl.col, (*FACTORS, WAP))
     valid = history.select("stock_id", *FACTORS, WAP).drop_nulls()
     stats = valid.group_by("stock_id").agg(
@@ -512,6 +539,11 @@ def factor_features(history: pl.DataFrame, context: pl.DataFrame) -> pl.DataFram
         "mu_auction",
         "mu_wap",
     )
+    return coefficients
+
+
+def apply_factors(context: pl.DataFrame, coefficients: pl.DataFrame) -> pl.DataFrame:
+    f_wap, f_auction, y = map(pl.col, (*FACTORS, WAP))
     return (
         context.join(coefficients, on="stock_id", how="left", validate="m:1")
         .with_columns(
@@ -573,7 +605,11 @@ def peer_assignments(history: pl.DataFrame) -> pl.DataFrame:
 
 
 def peer_features(history: pl.DataFrame, context: pl.DataFrame) -> pl.DataFrame:
-    grouped = context.join(peer_assignments(history), on="stock_id", how="left", validate="m:1")
+    return apply_peers(context, peer_assignments(history))
+
+
+def apply_peers(context: pl.DataFrame, assignments: pl.DataFrame) -> pl.DataFrame:
+    grouped = context.join(assignments, on="stock_id", how="left", validate="m:1")
     for family in PEER_FAMILIES:
         group = f"{family}_group"
         keys = (*SNAP, group)

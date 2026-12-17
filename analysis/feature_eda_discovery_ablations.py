@@ -134,9 +134,7 @@ def relative_wap(lag: int, center: str) -> pl.Expr:
     elif center == "mean":
         center_value = ret.mean().over(snapshot)
     else:
-        low = ret.quantile(0.1, interpolation="linear").over(snapshot)
-        high = ret.quantile(0.9, interpolation="linear").over(snapshot)
-        center_value = ret.clip(low, high).mean().over(snapshot)
+        center_value = pl.col(f"_winsor_{lag}").mean().over(snapshot)
     return ret - center_value
 
 
@@ -479,6 +477,12 @@ def build_frame(raw: pl.DataFrame, expressions: list[pl.Expr]) -> pl.DataFrame:
     snapshots = current_transforms(raw).drop("target")
     prior = with_history(snapshots, lags=history)
     del snapshots
+    # The only winsorized setting uses 30s. Materialize before the second window
+    # aggregation to support the version of Polars on Kaggle.
+    ret = 10_000 * (ratio(pl.col("wap"), previous("wap", 30)) - 1)
+    low = ret.quantile(0.1, interpolation="linear").over("date_id", TIME)
+    high = ret.quantile(0.9, interpolation="linear").over("date_id", TIME)
+    prior = prior.with_columns(ret.clip(low, high).alias("_winsor_30"))
     alt = prior.select(
         *KEYS,
         (pl.col(TIME) >= RELEASE).cast(pl.Int8).alias(RELEASE_PHASE),

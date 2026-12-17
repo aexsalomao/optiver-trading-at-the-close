@@ -55,6 +55,18 @@ def align(keys: pl.DataFrame, frame: pl.DataFrame) -> pl.DataFrame:
 def first_pass(
     frame: pl.DataFrame, history: pl.DataFrame, raw: pl.DataFrame, start: int
 ) -> pl.DataFrame:
+    items = basic_expressions()
+    for gap in GAPS:
+        for count in GAP_BUCKETS:
+            items[f"bin_{gap}_{count}"] = bucket(gap, history, bucket_count=count)
+    refs = {
+        days: training_size_reference(history.filter(C("date_id") >= start - days))
+        for days in REFERENCE_DAYS
+    }
+    return apply_first(frame, raw, items, refs)
+
+
+def basic_expressions():
     items = {f"clock_{w}": C(TIME) // w for w in MINUTE_WIDTHS}
     for i, cuts in enumerate(PHASE_BOUNDARIES):
         items[f"phase_{i}"] = pl.sum_horizontal([C(TIME) >= c for c in cuts])
@@ -70,12 +82,12 @@ def first_pass(
         items[f"notional_{scale}"] = (
             C("imbalance_buy_sell_flag") * (C("imbalance_size") / scale).log1p()
         )
-    for gap in GAPS:
-        for count in GAP_BUCKETS:
-            items[f"bin_{gap}_{count}"] = bucket(gap, history, bucket_count=count)
+    return items
+
+
+def apply_first(frame, raw, items, refs):
     results = [frame.select(**items)]
-    for days in REFERENCE_DAYS:
-        ref = training_size_reference(history.filter(C("date_id") >= start - days))
+    for days, ref in refs.items():
         basic = frame.select(*KEYS, *HISTORICAL_SIZE)
         results.append(
             relative_sizes(basic, *ref).select(
@@ -92,8 +104,8 @@ def first_pass(
     return pl.concat(results, how="horizontal")
 
 
-def build(raw: pl.DataFrame, start: int) -> None:
-    frame = pl.read_parquet(fold_path(OUT, start))
+def build(raw: pl.DataFrame, start: int, *, workspace: Path | None = None) -> None:
+    frame = pl.read_parquet(fold_path(workspace or OUT, start))
     keys = frame.select(KEYS)
     n = int((frame["split"] == "train").sum())
     states = make_states(frame, history(DATA, start), n)
@@ -140,7 +152,7 @@ def build(raw: pl.DataFrame, start: int) -> None:
         raise ValueError(set(new) - set(interaction.columns))
     result = pl.concat([keys, states, first, second, interaction], how="horizontal")
     result = result.with_columns(pl.col(pl.Float64).cast(pl.Float32))
-    write_parquet(ROOT / f"extras_{start}.parquet", result)
+    write_parquet((workspace or ROOT) / f"extras_{start}.parquet", result)
     print(start, "supplemental columns", result.width - len(KEYS), flush=True)
 
 
