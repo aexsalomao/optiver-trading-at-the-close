@@ -12,6 +12,8 @@
   - [25 feature studies and ablations](Synthetic-Index-Catalog.md)
 - [Deep learning and CatBoost ensembles](Deep-Learning-Models.md)
   - [Forward results](Deep-Learning-Models.md#the-leading-blend-by-window) · [Ablations](Deep-Learning-Models.md#architecture-ablations)
+- [JEPA and auction representations](JEPA.md)
+  - [Theory](JEPA-Theory.md) · [Plan](JEPA-Research-Plan.md) · [Evidence](JEPA-Experiments.md)
 - [Validation and Baselines](Validation-and-Baselines.md)
 - [Kaggle Inference](Kaggle-Inference.md)
 - [Experiment Log](Experiment-Log.md)

@@ -14,6 +14,8 @@ GitHub Projects for the roadmap.
   - [25 feature studies and ablations](Synthetic-Index-Catalog.md)
 - [Five deep learning models and CatBoost ensembles](Deep-Learning-Models.md)
   - [Tuning 25 configurations on complete 120-day windows](Neural-Configuration-Study.md)
+- [JEPA and auction representations](JEPA.md)
+  - [Theory](JEPA-Theory.md) · [Ten research avenues](JEPA-Research-Plan.md) · [Forward experiments](JEPA-Experiments.md)
 - [Validation and Baselines](Validation-and-Baselines.md)
 - [Kaggle Inference](Kaggle-Inference.md)
 - [Experiment Log](Experiment-Log.md)

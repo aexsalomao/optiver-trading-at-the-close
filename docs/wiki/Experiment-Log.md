@@ -2,6 +2,18 @@
 
 [← Project overview](Home.md)
 
+## JEPA and closing-auction representations · 2026-12-18
+
+The [JEPA research program](JEPA.md) tested ten ideas on dates 330–449. The raw 60-second encoder improved on latent persistence by 26.0%. Frozen features did not improve the 101-field CatBoost model. [Four-window comparisons](JEPA-Experiments.md) favored a supervised control for the ensemble.
+
+| Local blend | MAE in bp |
+|---|---:|
+| Equal CatBoost and Huber A5 | 6.098856 |
+| 90% reference + 10% 101-field JEPA | 6.097570 |
+| 90% reference + 10% 101-field supervised TCN, eight epochs | **6.095948** |
+
+The eight-epoch control won all four windows against the reference. Repeat across seeds and new dates before deployment. The book/auction pretraining task is the next label-scarcity experiment. No new submission.
+
 ## Outliers and robust learning · 2026-12-18
 
 The [25 studies](Outliers-and-Robust-Learning.md) keep every finite validation label. Four targeted removal rules lost to random controls. The top 1.01% of absolute outcomes accounted for 7.24% of the reference blend's absolute error.
