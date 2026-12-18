@@ -6,6 +6,8 @@ First-pass profile of **13 raw inputs across 5,237,980 rows** in `train.csv`.
 The label and metadata fields excluded from this profile are `target`, `date_id`, `time_id`, `row_id`.
 The same rules apply to every column based on its type and number of distinct values.
 
+The [outlier study](Outliers-and-Robust-Learning.md#input-extremes) follows unusual values from the raw data through 1,384 engineered fields and tests whether treating them improves forecasts.
+
 ## Column profile
 
 Missing includes blank cells and NaN (a missing numeric value). Infinite values are

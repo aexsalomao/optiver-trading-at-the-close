@@ -2,7 +2,13 @@
 
 [Home](Home.md) · [25 configurations](Neural-Configuration-Study.md) · [Learnings](Neural-Configuration-Study.md#learnings-and-recommendations) · [Original ensembles](#does-blending-help) · [Ablations](#architecture-ablations) · [Feature deep dive](Feature-EDA-DeepDive.md) · [Target studies](Target-Informed-Feature-Engineering.md) · [Protocol and code](#how-the-experiment-worked)
 
-## Current recommendation
+## Updated local comparison
+
+The [robust learning study](Outliers-and-Robust-Learning.md#decision-record) found that
+50% CatBoost and 50% Huber-trained A5 TCN improved MAE to **6.098856** on dates 330–449
+and **5.825402** on 450–479. This is a local research candidate. The original submission is unchanged.
+
+## Recommendation from the original study
 
 **Keep 75% CatBoost and 25% causal temporal convolutional network (TCN). Train the TCN on every eligible row in the preceding 120 days.** Use the 1,252 inputs without CatBoost forecasts, average three seeds and center the blend on the visible basket. The reference configuration, **A5**, uses 15 updates of history and five epochs. It nearly tied a more complex selection rule over four windows and did better on the next 30 days.
 

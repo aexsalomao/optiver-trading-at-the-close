@@ -167,9 +167,9 @@ def tag(start, variant, kind, code, seed):
     return f"{start}_{variant}_{kind}_{code}_{seed}"
 
 
-def train(panel, kind, code, seed, max_epoch=None):
+def train(panel, kind, code, seed, max_epoch=None, *, output=SCORE, objective=None):
     name = tag(panel.start, panel.variant, kind, code, seed)
-    path = SCORE / f"{name}.json"
+    path = output / f"{name}.json"
     c = PROFILES[code]
     epochs = max_epoch or c.epochs
     marks = [epochs] if max_epoch else checkpoints(c)
@@ -216,7 +216,9 @@ def train(panel, kind, code, seed, max_epoch=None):
             optimizer.zero_grad(set_to_none=True)
             with torch.autocast("cuda", dtype=torch.bfloat16):
                 pred = panel.forward(net, rows, clock, local)
-                loss = ((pred - panel.target[rows]).abs() * panel.weight[rows]).mean()
+                r = pred - panel.target[rows]
+                errors = r.abs() if objective is None else objective(r)
+                loss = (errors * panel.weight[rows]).mean()
             loss.backward()
             torch.nn.utils.clip_grad_norm_(net.parameters(), 1.0)
             optimizer.step()
@@ -226,7 +228,7 @@ def train(panel, kind, code, seed, max_epoch=None):
             raise ValueError("Nonfinite objective")
         if epoch in marks:
             yhat = panel.predict(net)
-            np.save(SCORE / f"{name}_{epoch}.npy", yhat)
+            np.save(output / f"{name}_{epoch}.npy", yhat)
             scores[epoch] = float(np.nanmean(abs(panel.y[panel.n :] - yhat)))
             print(name, epoch, round(scores[epoch], 7), round(perf_counter() - t0, 1), flush=True)
     write_json(

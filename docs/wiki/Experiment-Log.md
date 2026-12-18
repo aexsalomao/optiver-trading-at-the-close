@@ -2,6 +2,18 @@
 
 [← Project overview](Home.md)
 
+## Outliers and robust learning · 2026-12-18
+
+The [25 studies](Outliers-and-Robust-Learning.md) keep every finite validation label. Four targeted removal rules lost to random controls. The top 1.01% of absolute outcomes accounted for 7.24% of the reference blend's absolute error.
+
+| Local comparison | Dates 330–449 | Dates 450–479 |
+|---|---:|---:|
+| 75% CatBoost + 25% A5 | 6.103314 | 5.828436 |
+| 50% CatBoost + 50% A5 | 6.099787 | 5.826562 |
+| 50% CatBoost + 50% Huber A5, threshold 6 bp | **6.098856** | **5.825402** |
+
+The later gain has a five-day block interval spanning zero. Keep the original labels and test the fixed Huber blend on fresh data. No new submission.
+
 ## Five configurations per neural architecture · 2026-12-17
 
 | Question | Finding |

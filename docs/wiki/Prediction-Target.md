@@ -4,6 +4,8 @@
 
 **Predict each stock's next 60-second return minus the synthetic index's return, in basis points.**
 
+[Outliers and robust learning](Outliers-and-Robust-Learning.md#target-extremes) examines tail clustering, label checks, target clipping and robust training losses.
+
 These plots describe **observed training labels**. A label, written `y`, is what
 subsequently happened. A prediction, written `y_hat`, is a model's guess.
 

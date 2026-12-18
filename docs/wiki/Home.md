@@ -7,6 +7,7 @@ GitHub Projects for the roadmap.
 - [Getting Started](Getting-Started.md)
 - [Competition and Data](Competition-and-Data.md)
 - [Feature EDA (X) - Overview](Feature-EDA.md)
+- [Outliers and robust learning · 25 studies](Outliers-and-Robust-Learning.md)
 - [Prediction Target: y](Prediction-Target.md)
   - [Learning features from the target · 25 studies](Target-Informed-Feature-Engineering.md)
 - [Synthetic index weights](Synthetic-Index-Weights.md)
@@ -31,6 +32,8 @@ reduced the full CatBoost model's pooled local validation MAE from 6.114594 to 6
 The [three-seed TCN replay](Neural-Configuration-Study.md#rechecking-the-original-ensemble)
 used all eligible labels in each 120-day history and reduced the blend's local MAE to
 **6.103314**. It narrowly beat the 101-input tree in the last window. The replay reused
-previously examined dates. Only the original blend has a [Kaggle result](Kaggle-Inference.md#which-score-is-which).
+previously examined dates. The [outlier study](Outliers-and-Robust-Learning.md) improved the
+local result to **6.098856** using equal parts CatBoost and a Huber-trained TCN.
+Only the original blend has a [Kaggle result](Kaggle-Inference.md#which-score-is-which).
 
 [Code repository](https://github.com/aexsalomao/optiver-trading-at-the-close)
