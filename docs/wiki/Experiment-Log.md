@@ -2,6 +2,12 @@
 
 [← Project overview](Home.md)
 
+## Feature selection · 2026-12-18
+
+The [50 investigations](Feature-Selection.md) evaluated 1,384 candidate fields across dates 330–449. The study included 104 full-history model refits. At a fixed 10% allocation the original 101-field S8 remained the best tested ensemble addition, with 6.095948 local MAE. Adding 49 selected inputs improved the 128-tree control but hurt both temporal networks.
+
+The [allocation check](Feature-Selection-Ensembles.md#50--matched-seeds-and-allocation) reached **6.093972** with 40% archived CatBoost, 40% Huber A5 and 20% original S8. It improved all four previously examined windows. Keep this as a candidate for fresh dates. No new Kaggle score was obtained.
+
 ## JEPA and closing-auction representations · 2026-12-18
 
 The [JEPA research program](JEPA.md) tested ten ideas on dates 330–449. The raw 60-second encoder improved on latent persistence by 26.0%. Frozen features did not improve the 101-field CatBoost model. [Four-window comparisons](JEPA-Experiments.md) favored a supervised control for the ensemble.

@@ -16,6 +16,8 @@ GitHub Projects for the roadmap.
   - [Tuning 25 configurations on complete 120-day windows](Neural-Configuration-Study.md)
 - [JEPA and auction representations](JEPA.md)
   - [Theory](JEPA-Theory.md) · [Ten research avenues](JEPA-Research-Plan.md) · [Forward experiments](JEPA-Experiments.md)
+- [Feature selection · 50 studies](Feature-Selection.md)
+  - [Methods](Feature-Selection-Theory.md) · [Four-window evidence](Feature-Selection-Results.md) · [Ensemble allocation](Feature-Selection-Ensembles.md)
 - [Validation and Baselines](Validation-and-Baselines.md)
 - [Kaggle Inference](Kaggle-Inference.md)
 - [Experiment Log](Experiment-Log.md)
@@ -36,6 +38,9 @@ used all eligible labels in each 120-day history and reduced the blend's local M
 **6.103314**. It narrowly beat the 101-input tree in the last window. The replay reused
 previously examined dates. The [outlier study](Outliers-and-Robust-Learning.md) improved the
 local result to **6.098856** using equal parts CatBoost and a Huber-trained TCN.
+The [supervised S8 addition](JEPA-Experiments.md) reached **6.095948**. In the
+[feature selection study](Feature-Selection.md), the same 101 S8 inputs remained preferred.
+Giving S8 20% of the blend reached **6.093972** on these reused validation windows.
 Only the original blend has a [Kaggle result](Kaggle-Inference.md#which-score-is-which).
 
 [Code repository](https://github.com/aexsalomao/optiver-trading-at-the-close)
