@@ -45,7 +45,7 @@ A5 is configuration A of the [tuning study](Neural-Configuration-Study.md), trai
 | 45 / 45 / 10 | 6.130994 | 6.369667 | 6.302793 | 5.580383 | 6.095948 |
 | 40 / 40 / 20 | 6.129207 | 6.368182 | 6.300213 | 5.578330 | **6.093972** |
 
-Both use the original 101-field S8, seed 2026. The weighting result is exploratory. The [allocation study](Feature-Selection-Ensembles.md#50--matched-seeds-and-allocation) covers the other seeds and the cost of searching. No later date, leaderboard score or live inference timing enters this result.
+Both use the original 101-field S8, seed 2026. The weighting result is exploratory. The [allocation study](Feature-Selection-Ensembles.md#50--matched-seeds-and-allocation) covers the other seeds and the cost of searching. No later date, leaderboard score or live inference timing enters this result. See the separate [fixed comparison on dates 450–480](Feature-Selection-Forward.md).
 
 ## What was actually run?
 

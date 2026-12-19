@@ -65,11 +65,12 @@ def rates(net: nn.Module, n: int) -> tuple[torch.optim.AdamW, torch.optim.lr_sch
     return opt, schedule
 
 
-def run(panel: Panel, t: Trial, seed: int) -> None:
+def run(panel: Panel, t: Trial, seed: int, *, save_forecaster: bool = False) -> None:
     folder = OUT / str(panel.start) / str(seed)
     folder.mkdir(parents=True, exist_ok=True)
     path = folder / t.name
-    if path.with_suffix(".json").exists():
+    checkpoint = path.with_suffix(".forecast.pt")
+    if path.with_suffix(".json").exists() and (not save_forecaster or checkpoint.exists()):
         return
     start = perf_counter()
     torch.manual_seed(seed)
@@ -137,6 +138,8 @@ def run(panel: Panel, t: Trial, seed: int) -> None:
     raw = torch.cat(forecasts).cpu().numpy()
     result = (raw - (raw * panel.mass).sum(1, keepdims=True)).ravel().astype(np.float32)
     assert np.isfinite(result).all()
+    if save_forecaster:
+        torch.save(modules.state_dict(), checkpoint)
     score = float(np.nanmean(abs(result - panel.yval)))
     np.save(path.with_suffix(".npy"), result)
     data = dict(

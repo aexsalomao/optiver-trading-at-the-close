@@ -31,7 +31,7 @@ A positive gain saves basis points of MAE. A milli-bp in the figures is 0.001 bp
 
 The 55 ten-second snapshots per date contain up to 200 stocks. Forward predictions cover all 1,320,000 slots, including the 56 with unavailable targets. We remove those labels **after** applying the same basket correction to every forecast. For weights estimated before the window, it subtracts $\sum_j w_j \hat y_{jt}$ at each timestamp. This is a fixed forecasting convention. It does not follow from optimality under absolute loss. The single-field and two-way lookup diagnostics are explicitly uncentered.
 
-Dates are disjoint **for scoring**. Adjacent training histories overlap by 90 days. We reused these development dates from the [deep learning](Neural-Configuration-Study.md), [outlier](Outliers-and-Robust-Learning.md) and [JEPA](JEPA-Experiments.md) studies. We left later dates out. This is local comparative evidence with repeated analyst exposure.
+Dates are disjoint **for scoring**. Adjacent training histories overlap by 90 days. We reused these development dates from the [deep learning](Neural-Configuration-Study.md), [outlier](Outliers-and-Robust-Learning.md) and [JEPA](JEPA-Experiments.md) studies. The search stopped at 449. The [later comparison](Feature-Selection-Forward.md) tested two fixed allocations separately on 450–480. Earlier component studies had already examined 450–479.
 
 ## What went into X?
 

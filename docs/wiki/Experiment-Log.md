@@ -2,6 +2,10 @@
 
 [← Project overview](Home.md)
 
+## S8 allocation on later dates · 2026-12-19
+
+The [fixed comparison](Feature-Selection-Forward.md) favored 40% CatBoost, 40% Huber A5 and 20% S8. MAE fell from 5.823233 to **5.821985** on 450–479. The higher S8 weight won 22 of 30 dates and all six five-date blocks. Those dates were new to the allocation comparison but familiar from earlier component evaluations. On 480 the original seed saved 0.000159 bp and the other two lost ground. Keep 40/40/20 as the local default and retain 45/45/10 as the control.
+
 ## Feature selection · 2026-12-18
 
 The [50 investigations](Feature-Selection.md) evaluated 1,384 candidate fields across dates 330–449. The study included 104 full-history model refits. At a fixed 10% allocation the original 101-field S8 remained the best tested ensemble addition, with 6.095948 local MAE. Adding 49 selected inputs improved the 128-tree control but hurt both temporal networks.

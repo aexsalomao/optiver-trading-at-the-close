@@ -12,7 +12,7 @@ from analysis.index_grid import positions
 from analysis.neural_panels import SIZE, normalize
 from analysis.optiver_catboost import WIDE
 from analysis.outlier_common import KEY, RAW, read
-from analysis.tune_panels import FOLDS, ROOT
+from analysis.tune_panels import FOLDS, LATER, ROOT
 
 OUT = Path("artifacts/jepa")
 PUBLIC = Path("docs/wiki/assets/jepa")
@@ -78,8 +78,10 @@ def inputs(
 
 
 class Panel:
-    def __init__(self, start: int, size: int, device: str = "cuda") -> None:
-        if start not in FOLDS:
+    def __init__(
+        self, start: int, size: int, device: str = "cuda", *, allow_later: bool = False
+    ) -> None:
+        if start not in FOLDS and not (allow_later and start == LATER and size == 101):
             raise ValueError("Expected one of the four development windows")
         folder = ROOT / str(start)
         meta = json.loads((folder / "ready.json").read_text())

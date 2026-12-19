@@ -4,7 +4,7 @@
 
 **Keep the original 101 fields for S8.** The strongest standalone S8 was the three-seed average on those inputs at **6.106536** local MAE. When the ensemble held its allocation fixed at 45% CatBoost, 45% Huber A5 and 10% S8, the original seed-2026 forecast still led at **6.095948**. None of the tested replacements beat that blend.
 
-The most promising change preserved the features. Giving S8 20% and the two other models 40% each reduced MAE to **6.093972** on the same four windows. It won on 96 of 120 dates. This is the best of three tested weights on familiar development dates. Reserve a new time period for confirmation. There is no leaderboard result for this study.
+**Use 40% CatBoost, 40% Huber A5 and 20% S8 for local experiments.** This allocation reached **6.093972** on the original four windows, winning 96 of 120 dates. In the [fixed comparison on later dates](Feature-Selection-Forward.md), it reduced MAE from **5.823233 to 5.821985** on dates 450–479 and won 22 of 30 dates. Earlier studies had used that month for component evaluation. The final labeled date, 480, gave mixed results across S8 seeds. Keep 45/45/10 as the control. Neither allocation has a leaderboard score.
 
 ![Local forward error as the S8 allocation changes across panels and seeds](assets/selection/allocation.png)
 
@@ -37,7 +37,7 @@ Each chapter gives the question, measurement, ablation or diagnostic, result and
 | [41–45 · Reliability](Feature-Selection-Reliability.md) | How easily can we fool ourselves? | Noise, shuffles, multiplicity, target tails and corrupted inputs |
 | [46–50 · Ensembles](Feature-Selection-Ensembles.md) | Which subset helps the deployed forecast? | Consensus, residuals, transfer and regimes, sequential policy, seeds and weights |
 
-## How much evidence?
+## How much evidence went into the original search?
 
 Four rolling 120-day histories, each followed by 30 forward dates starting at 330, 360, 390 and 420. All forecasts use the same 1,319,944 finite forward targets. The broad screen sampled four complete clock positions per day from each training history. The 104 new CatBoost and TCN fits used all available training labels. The 333 reported recipes include controls, cheap screens and averages. The comparison is local and exploratory.
 

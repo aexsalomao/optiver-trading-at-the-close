@@ -715,6 +715,73 @@ def allocation() -> go.Figure:
     )
 
 
+def forward() -> go.Figure:
+    t = read("forward_days").filter(pl.col("seed") == "2026", pl.col("date") < 480).sort("date")
+    days = t["date"].to_numpy()
+    gain = 1000 * t["gain"].to_numpy()
+    fig = go.Figure()
+    fig.add_trace(
+        go.Bar(
+            x=days,
+            y=gain,
+            marker_color=[TEAL if g > 0 else RED for g in gain],
+            customdata=t.select("old", "new").to_numpy(),
+            hovertemplate="Date %{x} · %{y:+.3f} milli-bp<br>45/45/10 · %{customdata[0]:.6f}"
+            "<br>40/40/20 · %{customdata[1]:.6f}<extra></extra>",
+            showlegend=False,
+        )
+    )
+    for block, part in enumerate(gain.reshape(6, 5)):
+        left = days[5 * block] - 0.4
+        fig.add_trace(
+            go.Scatter(
+                x=[left, left + 4.8],
+                y=[part.mean()] * 2,
+                mode="lines",
+                line=dict(color=INK, width=4),
+                name="Five-date average",
+                showlegend=False,
+                hovertemplate="Block mean · %{y:+.3f} milli-bp<extra></extra>",
+            )
+        )
+    fig.add_hline(y=0, line_color=GRAY, line_width=1)
+    fig.update_xaxes(title_text="Forward date ID", tickmode="linear", dtick=1, tickangle=-45)
+    fig.update_yaxes(title_text="MAE saved (milli-bp)")
+    return title(
+        fig,
+        "When did the higher S8 allocation help?",
+        "Positive bars favor 40/40/20 over 45/45/10. Dark lines show five-date averages. "
+        "Each date contains 11,000 scored rows.",
+        height=480,
+        bottom=95,
+    )
+
+
+def forward_clock() -> go.Figure:
+    t = read("forward_clock")
+    rows = []
+    for period in ("450-479", "480"):
+        for seed in ("2026", "2027", "2028", "mean"):
+            rows.append(
+                t.filter(pl.col("period") == period, pl.col("seed") == seed)
+                .sort("first")["gain"]
+                .to_numpy()
+            )
+    labels = [
+        f"{p} · {k}"
+        for p in ["450-479", "480 only"]
+        for k in ["S8 2026", "S8 2027", "S8 2028", "Mean forecast"]
+    ]
+    return heat(
+        np.array(rows) * 1000,
+        labels,
+        "Where does the gain come from?",
+        "MAE saved by 40/40/20 in milli-bp. The lower half covers just one date. "
+        "Only the S8 initialization varies.",
+        ["0-230 s", "240-290 s", "300-480 s", "490-540 s"],
+    )
+
+
 FOLDER: Path = PUBLIC
 CATALOG = {
     "structure": structure,
@@ -735,6 +802,8 @@ CATALOG = {
     "refits": refits,
     "mix": mix,
     "seeds": seed_panel,
+    "forward": forward,
+    "forward_clock": forward_clock,
 }
 
 

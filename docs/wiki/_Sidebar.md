@@ -15,7 +15,7 @@
 - [JEPA and auction representations](JEPA.md)
   - [Theory](JEPA-Theory.md) · [Plan](JEPA-Research-Plan.md) · [Evidence](JEPA-Experiments.md)
 - [Feature selection · 50 studies](Feature-Selection.md)
-  - [Methods](Feature-Selection-Theory.md) · [Results](Feature-Selection-Results.md) · [Ensembles](Feature-Selection-Ensembles.md)
+  - [Methods](Feature-Selection-Theory.md) · [Results](Feature-Selection-Results.md) · [Ensembles](Feature-Selection-Ensembles.md) · [Later dates](Feature-Selection-Forward.md)
 - [Validation and Baselines](Validation-and-Baselines.md)
 - [Kaggle Inference](Kaggle-Inference.md)
 - [Experiment Log](Experiment-Log.md)

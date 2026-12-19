@@ -60,7 +60,9 @@ Three-seed averaging on the original 101 improved standalone S8 by **0.005216** 
 
 Let $B$ be the equal CatBoost/Huber A5 anchor. Score $(1-a)B+aS$ for $a\in\{0.05,0.10,0.20\}$. Changing **only** the allocation to 20% put the original 101 at **6.093972**, versus 6.095948 at 10%. Pooled MAE fell by 0.001976 bp. The new allocation won 96 of 120 days, with gains of 0.001786, 0.001485, 0.002580 and 0.002053 by window. The paired five-day interval for the pooled gain was [0.001561, 0.002399].
 
-Seeds 2027 and 2028 scored 6.094668 and 6.094750 at 20%, compared with 6.096295 and 6.096343 at 10%. Their mean with seed 2026 scored 6.094168 at 20%. The 20% weight is the **end of the tested grid**. The conservative simultaneous comparison covering 36 allocations and eight matched standalone contrasts includes zero for this gain. These comparisons share observations, and the wider band is dominated by high-variance standalone effects. Treat 40/40/20 as a specific candidate for new dates. No subset change earned a promotion.
+Seeds 2027 and 2028 scored 6.094668 and 6.094750 at 20%, compared with 6.096295 and 6.096343 at 10%. Their mean with seed 2026 scored 6.094168 at 20%. The 20% weight is the **end of the tested grid**. The conservative simultaneous comparison covering 36 allocations and eight matched standalone contrasts includes zero for this gain. These comparisons share observations, and the wider band is dominated by high-variance standalone effects. No subset change earned a promotion.
+
+The [follow-up on dates 450–480](Feature-Selection-Forward.md) kept the original features and compared the two fixed allocations. The original S8 seed saved 0.001248 bp on 450–479. The final date was nearly tied.
 
 [Adaptive replay](assets/selection/policy.csv) · [Allocation by window](assets/selection/allocation.csv) · [Seed-matched comparisons and bands](assets/selection/matched.csv) · [Training measurements](assets/selection/fits.csv)
 

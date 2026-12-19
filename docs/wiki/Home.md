@@ -17,7 +17,7 @@ GitHub Projects for the roadmap.
 - [JEPA and auction representations](JEPA.md)
   - [Theory](JEPA-Theory.md) · [Ten research avenues](JEPA-Research-Plan.md) · [Forward experiments](JEPA-Experiments.md)
 - [Feature selection · 50 studies](Feature-Selection.md)
-  - [Methods](Feature-Selection-Theory.md) · [Four-window evidence](Feature-Selection-Results.md) · [Ensemble allocation](Feature-Selection-Ensembles.md)
+  - [Methods](Feature-Selection-Theory.md) · [Four-window evidence](Feature-Selection-Results.md) · [Ensemble allocation](Feature-Selection-Ensembles.md) · [Later dates](Feature-Selection-Forward.md)
 - [Validation and Baselines](Validation-and-Baselines.md)
 - [Kaggle Inference](Kaggle-Inference.md)
 - [Experiment Log](Experiment-Log.md)
@@ -41,6 +41,8 @@ local result to **6.098856** using equal parts CatBoost and a Huber-trained TCN.
 The [supervised S8 addition](JEPA-Experiments.md) reached **6.095948**. In the
 [feature selection study](Feature-Selection.md), the same 101 S8 inputs remained preferred.
 Giving S8 20% of the blend reached **6.093972** on these reused validation windows.
+On [dates 450–479](Feature-Selection-Forward.md), 40/40/20 beat 45/45/10 on 22 of 30 dates
+and lowered local MAE from **5.823233 to 5.821985**. We now use 40/40/20 as the local research default.
 Only the original blend has a [Kaggle result](Kaggle-Inference.md#which-score-is-which).
 
 [Code repository](https://github.com/aexsalomao/optiver-trading-at-the-close)
